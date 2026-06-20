@@ -2351,12 +2351,29 @@ def statistics():
         (end_date - start_date).days + 1
     )
 
+    period_expenses = sum(
+        float(expense.amount or 0)
+        for expense in expenses
+    )
+
+    damaged_loss = sum(
+        float(item.quantity or 0) *
+        float(item.cost_price or 0)
+        for item in damaged_items
+    )
+
+    period_net_profit = (
+        total_profit
+        - period_expenses
+        - damaged_loss
+    )
+
     daily_avg_revenue = (
         total_revenue / days_in_period
     )
 
-    daily_avg_profit = (
-        total_profit / days_in_period
+    daily_avg_net_profit = (
+        period_net_profit / days_in_period
     )
 
     forecast_tomorrow_revenue = round(
@@ -2365,7 +2382,7 @@ def statistics():
     )
 
     forecast_tomorrow_profit = round(
-        daily_avg_profit,
+        daily_avg_net_profit,
         2
     )
 
@@ -2375,7 +2392,7 @@ def statistics():
     )
 
     forecast_7day_profit = round(
-        daily_avg_profit * 7,
+        daily_avg_net_profit * 7,
         2
     )
 
@@ -2385,7 +2402,7 @@ def statistics():
     )
 
     forecast_30day_profit = round(
-        daily_avg_profit * 30,
+        daily_avg_net_profit * 30,
         2
     )
 
@@ -2407,7 +2424,7 @@ def statistics():
     )
 
     forecast_next_month_profit = round(
-        daily_avg_profit * days_in_next_month,
+        daily_avg_net_profit * days_in_next_month,
         2
     )
 
@@ -2787,11 +2804,6 @@ def statistics():
 
     biggest_expense = 0
 
-    period_expenses = sum(
-        expense.amount
-        for expense in expenses
-    )
-
     for expense in expenses:
 
         effective = Expense.effective_date(
@@ -2831,7 +2843,7 @@ def statistics():
 
             (
                 sum(
-                    e.amount
+                    float(e.amount or 0)
                     for e in expenses
                 )
                 /
@@ -2848,19 +2860,9 @@ def statistics():
     # DAMAGED
     # =====================
 
-    damaged_loss = 0
-
     damaged_products = {}
 
     for item in damaged_items:
-
-        damaged_loss += (
-
-            item.quantity *
-            item.cost_price
-
-        )
-
         damaged_products[
             item.product.name
         ] = (
