@@ -81,6 +81,22 @@ app.config["TEMPLATES_AUTO_RELOAD"] = True
 db.init_app(app)
 
 
+def build_forecast_totals(
+    daily_income,
+    daily_cogs,
+    daily_expenses,
+    days,
+):
+    income = round(daily_income * days, 2)
+    cogs = round(daily_cogs * days, 2)
+    expenses = round(daily_expenses * days, 2)
+    net_profit = round(
+        income - cogs - expenses,
+        2,
+    )
+    return income, cogs, expenses, net_profit
+
+
 def sale_unit_cost(sale):
     product_cost = 0.0
     if sale.product:
@@ -2368,42 +2384,118 @@ def statistics():
         - damaged_loss
     )
 
-    daily_avg_revenue = (
-        total_revenue / days_in_period
+    forecast_window_days = min(7, days_in_period)
+    recent_start = end_date - timedelta(
+        days=forecast_window_days - 1
+    )
+    if recent_start < start_date:
+        recent_start = start_date
+
+    recent_days_count = max(
+        1,
+        (end_date - recent_start).days + 1,
     )
 
-    daily_avg_net_profit = (
-        period_net_profit / days_in_period
+    daily_revenue = {}
+    daily_cogs = {}
+    daily_period_expenses = {}
+    daily_period_damaged = {}
+
+    for day_offset in range(days_in_period):
+        day = start_date + timedelta(days=day_offset)
+        daily_revenue[day] = 0.0
+        daily_cogs[day] = 0.0
+        daily_period_expenses[day] = 0.0
+        daily_period_damaged[day] = 0.0
+
+    for sale in sales:
+        day = sale.created_at.date()
+        if day in daily_revenue:
+            daily_revenue[day] += float(
+                sale.sell_price or 0
+            )
+            daily_cogs[day] += sale_unit_cost(sale)
+
+    for expense in expenses:
+        day = Expense.effective_date(expense)
+        if day and day in daily_period_expenses:
+            daily_period_expenses[day] += float(
+                expense.amount or 0
+            )
+
+    for item in damaged_items:
+        day = DamagedItem.effective_date(item)
+        if day and day in daily_period_damaged:
+            daily_period_damaged[day] += (
+                float(item.quantity or 0)
+                * float(item.cost_price or 0)
+            )
+
+    recent_revenue = sum(
+        daily_revenue[day]
+        for day in daily_revenue
+        if recent_start <= day <= end_date
     )
 
-    forecast_tomorrow_revenue = round(
-        daily_avg_revenue,
-        2
+    recent_cogs = sum(
+        daily_cogs[day]
+        for day in daily_cogs
+        if recent_start <= day <= end_date
     )
 
-    forecast_tomorrow_profit = round(
-        daily_avg_net_profit,
-        2
+    recent_expenses = sum(
+        daily_period_expenses[day]
+        + daily_period_damaged[day]
+        for day in daily_revenue
+        if recent_start <= day <= end_date
     )
 
-    forecast_7day_revenue = round(
-        daily_avg_revenue * 7,
-        2
+    daily_avg_income = (
+        recent_revenue / recent_days_count
     )
 
-    forecast_7day_profit = round(
-        daily_avg_net_profit * 7,
-        2
+    daily_avg_cogs = (
+        recent_cogs / recent_days_count
     )
 
-    forecast_30day_revenue = round(
-        daily_avg_revenue * 30,
-        2
+    daily_avg_expenses = (
+        recent_expenses / recent_days_count
     )
 
-    forecast_30day_profit = round(
-        daily_avg_net_profit * 30,
-        2
+    (
+        forecast_tomorrow_income,
+        forecast_tomorrow_cogs,
+        forecast_tomorrow_expenses,
+        forecast_tomorrow_profit,
+    ) = build_forecast_totals(
+        daily_avg_income,
+        daily_avg_cogs,
+        daily_avg_expenses,
+        1,
+    )
+
+    (
+        forecast_7day_income,
+        forecast_7day_cogs,
+        forecast_7day_expenses,
+        forecast_7day_profit,
+    ) = build_forecast_totals(
+        daily_avg_income,
+        daily_avg_cogs,
+        daily_avg_expenses,
+        7,
+    )
+
+    (
+        forecast_30day_income,
+        forecast_30day_cogs,
+        forecast_30day_expenses,
+        forecast_30day_profit,
+    ) = build_forecast_totals(
+        daily_avg_income,
+        daily_avg_cogs,
+        daily_avg_expenses,
+        30,
     )
 
     if today.month == 12:
@@ -2418,14 +2510,16 @@ def statistics():
         next_month
     )[1]
 
-    forecast_next_month_revenue = round(
-        daily_avg_revenue * days_in_next_month,
-        2
-    )
-
-    forecast_next_month_profit = round(
-        daily_avg_net_profit * days_in_next_month,
-        2
+    (
+        forecast_next_month_income,
+        forecast_next_month_cogs,
+        forecast_next_month_expenses,
+        forecast_next_month_profit,
+    ) = build_forecast_totals(
+        daily_avg_income,
+        daily_avg_cogs,
+        daily_avg_expenses,
+        days_in_next_month,
     )
 
     # =====================
@@ -3484,17 +3578,53 @@ def statistics():
         custom_to=
         custom_to,
 
-        forecast_tomorrow_revenue=
-        forecast_tomorrow_revenue,
+        daily_avg_income=
+        round(daily_avg_income, 2),
 
-        forecast_7day_revenue=
-        forecast_7day_revenue,
+        daily_avg_cogs=
+        round(daily_avg_cogs, 2),
 
-        forecast_30day_revenue=
-        forecast_30day_revenue,
+        daily_avg_expenses=
+        round(daily_avg_expenses, 2),
 
-        forecast_next_month_revenue=
-        forecast_next_month_revenue,
+        days_in_next_month=
+        days_in_next_month,
+
+        forecast_tomorrow_income=
+        forecast_tomorrow_income,
+
+        forecast_tomorrow_cogs=
+        forecast_tomorrow_cogs,
+
+        forecast_tomorrow_expenses=
+        forecast_tomorrow_expenses,
+
+        forecast_7day_income=
+        forecast_7day_income,
+
+        forecast_7day_cogs=
+        forecast_7day_cogs,
+
+        forecast_7day_expenses=
+        forecast_7day_expenses,
+
+        forecast_30day_income=
+        forecast_30day_income,
+
+        forecast_30day_cogs=
+        forecast_30day_cogs,
+
+        forecast_30day_expenses=
+        forecast_30day_expenses,
+
+        forecast_next_month_income=
+        forecast_next_month_income,
+
+        forecast_next_month_cogs=
+        forecast_next_month_cogs,
+
+        forecast_next_month_expenses=
+        forecast_next_month_expenses,
 
         forecast_next_month_profit=
         forecast_next_month_profit,
