@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html
+lang="ar"
+dir="rtl"
+data-theme="{{ current_theme | default('dark') }}"
+>
+
+<head>
+    <link
+rel="manifest"
+href="{{ url_for('static', filename='manifest.json') }}"
+>
+    <link
+rel="apple-touch-icon"
+href="{{ url_for('static', filename='icons/icon-180.png') }}"
+>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="apple-mobile-web-app-title" content="كافتيريا">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta
+name="theme-color"
+content="{% if current_theme == 'light' %}#f9f8fb{% else %}#121212{% endif %}"
+>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/light-theme.css') }}">
+    <script>
+    function formatDisplayNumber(value){
+        var num = Math.round(parseFloat(value) * 100) / 100;
+        if(isNaN(num)){
+            return "0";
+        }
+        if(num === Math.floor(num)){
+            return String(Math.floor(num));
+        }
+        return num.toFixed(2);
+    }
+    </script>
+</head>
+
+<body>
+
+<div id="overlay" class="overlay"
+     onclick="closeMenu()"></div>
+
+<div id="sidebar" class="sidebar">
+
+    <div class="sidebar-header">
+
+        ☕ كافتيريا الجيم
+
+    </div>
+
+    {% if "home" in allowed_pages %}
+    <a href="/home">
+        🏠 الرئيسية
+    </a>
+    {% endif %}
+
+    {% if "customers" in allowed_pages %}
+    <a href="/customers">
+        💳 حسابات الدين
+    </a>
+    {% endif %}
+	<hr>
+    {% if "inventory" in allowed_pages %}
+    <a href="/inventory">
+        📦 المخزون
+    </a>
+    {% endif %}
+
+    {% if "products" in allowed_pages or "categories" in allowed_pages %}
+    
+    {% endif %}
+
+    {% if "products" in allowed_pages %}
+    <a href="/products">
+        🛒 المنتجات
+    </a>
+    {% endif %}
+
+    {% if "categories" in allowed_pages %}
+    <a href="/categories">
+        ⚙️ التصنيفات
+    </a>
+    {% endif %}
+
+    {% if "expenses" in allowed_pages or "damaged" in allowed_pages %}
+    <hr>
+    {% endif %}
+
+    {% if "expenses" in allowed_pages %}
+    <a href="/expenses">
+        💸 المصروفات
+    </a>
+    {% endif %}
+
+    {% if "damaged" in allowed_pages %}
+    <a href="/damaged">
+        🗑️ التالف
+    </a>
+    {% endif %}
+
+    {% if "logs" in allowed_pages or "sales_history" in allowed_pages or "statistics" in allowed_pages or "accounting" in allowed_pages or "audit" in allowed_pages %}
+    <hr>
+    {% endif %}
+
+    {% if "logs" in allowed_pages %}
+    <a href="/logs">
+        📋 السجل الكامل
+    </a>
+    {% endif %}
+
+    {% if "sales_history" in allowed_pages %}
+    <a href="/sales-history">
+        📜 سجل المبيعات
+    </a>
+    {% endif %}
+
+    {% if "statistics" in allowed_pages %}
+    <a href="/statistics">
+        📊 الإحصائيات
+    </a>
+    {% endif %}
+
+    {% if "accounting" in allowed_pages %}
+    <a href="/accounting">
+        📈 المحاسبة
+    </a>
+    {% endif %}
+
+    {% if "audit" in allowed_pages %}
+    <a href="/audit">
+        📦 الجرد
+    </a>
+    {% endif %}
+
+    {% if is_admin_user %}
+    <hr>
+    <a href="/employees">
+        👥 الموظفين
+    </a>
+    {% endif %}
+
+    <a href="/logout">
+        🚪 تسجيل الخروج
+    </a>
+
+    <hr>
+
+    <div class="sidebar-quick-actions">
+
+    <form
+    method="POST"
+    action="{{ url_for('toggle_theme') }}"
+    class="quick-action-form"
+    >
+
+    <button
+    type="submit"
+    class="quick-action-btn"
+    title="{% if current_theme == 'light' %}الوضع الداكن{% else %}الوضع الفاتح{% endif %}"
+    >
+
+    {% if current_theme == 'light' %}
+    🌙
+    {% else %}
+    ☀️
+    {% endif %}
+
+    </button>
+
+    </form>
+
+    </div>
+
+</div>
+
+<div class="top-header">
+
+    <button
+class="menu-btn"
+onclick="openMenu()">
+
+☰
+
+</button>
+
+<a
+href="/home"
+class="app-title"
+>
+
+☕ كافتيريا الجيم
+
+</a>
+
+<div class="user-name">
+    {{ session.username }}
+</div>
+
+</div>
+
+<div class="container">
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+<div
+id="cartBar"
+onclick="
+window.location='/cart'
+"
+style="
+display:none;
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+padding:15px;
+background:#b71c1c;
+color:white;
+font-weight:bold;
+z-index:9999;
+justify-content:space-between;
+cursor:pointer;
+">
+
+<div
+style="
+display:flex;
+gap:10px;
+align-items:center;
+">
+
+<span>
+
+🛒
+
+<span id="cartCount">
+
+0
+
+</span>
+
+قطعة
+
+</span>
+
+<button
+type="button"
+onclick="
+event.stopPropagation();
+clearCart();
+"
+style="
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+">
+
+❌
+
+</button>
+
+</div>
+
+<div>
+
+<span id="cartTotal">
+
+0
+
+</span>
+
+د.أ
+
+</div>
+
+</div>
+<script>
+
+function openMenu() {
+
+    document
+        .getElementById("sidebar")
+        .classList.add("show")
+
+    document
+        .getElementById("overlay")
+        .classList.add("show")
+}
+
+function closeMenu() {
+
+    document
+        .getElementById("sidebar")
+        .classList.remove("show")
+
+    document
+        .getElementById("overlay")
+        .classList.remove("show")
+}
+
+function updateCartBar(){
+
+    let cart = JSON.parse(
+
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+
+    );
+
+    let qty = 0;
+
+    let total = 0;
+
+    cart.forEach(item => {
+
+        qty += item.qty;
+
+        total += (
+            item.qty *
+            item.price
+        );
+
+    });
+
+    const bar =
+        document.getElementById(
+            "cartBar"
+        );
+
+    if(qty === 0){
+
+        bar.style.display =
+            "none";
+
+        return;
+    }
+
+    bar.style.display =
+        "flex";
+
+    document.getElementById(
+        "cartCount"
+    ).innerText =
+        qty;
+
+    document.getElementById(
+        "cartTotal"
+    ).innerText =
+        formatDisplayNumber(total);
+}
+function clearCart(){
+
+    if(
+
+        !confirm(
+            "إفراغ السلة؟"
+        )
+
+    ){
+
+        return;
+    }
+
+    localStorage.removeItem(
+        "cart"
+    );
+
+    updateCartBar();
+
+    if(
+        window.location.pathname
+        === "/cart"
+    ){
+
+        window.location =
+            "/home";
+
+    }
+}
+updateCartBar();
+
+
+</script>
+</body>
+</html>

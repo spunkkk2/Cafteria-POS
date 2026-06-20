@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}
+الجرد
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.audit-header{
+margin-bottom:25px;
+}
+
+.audit-title{
+font-size:28px;
+font-weight:bold;
+}
+
+.audit-subtitle{
+color:#999;
+margin-top:8px;
+font-size:14px;
+}
+
+.audit-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:15px;
+margin-top:20px;
+}
+
+.audit-card{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:20px;
+padding:25px;
+text-decoration:none;
+color:white;
+transition:.2s;
+display:block;
+}
+
+.audit-card:hover{
+transform:translateY(-2px);
+background:#262626;
+}
+
+.audit-icon{
+font-size:42px;
+margin-bottom:15px;
+}
+
+.audit-name{
+font-size:22px;
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.audit-desc{
+font-size:14px;
+color:#aaa;
+line-height:1.8;
+}
+
+@media(max-width:768px){
+
+.audit-grid{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+<div class="audit-header">
+
+<div class="audit-title">
+📦 الجرد
+</div>
+
+<div class="audit-subtitle">
+مراجعة المخزون والنقدية وتتبع حركة المنتجات
+</div>
+
+</div>
+
+<div class="audit-grid">
+
+<a
+href="/audit/today"
+class="audit-card"
+>
+
+<div class="audit-icon">
+📅
+</div>
+
+<div class="audit-name">
+جرد مبيعات اليوم
+</div>
+
+<div class="audit-desc">
+فحص المنتجات التي تم بيعها اليوم فقط ومراجعة النقدية المتوقعة.
+</div>
+
+</a>
+
+<a
+href="/audit/full"
+class="audit-card"
+>
+
+<div class="audit-icon">
+📦
+</div>
+
+<div class="audit-name">
+الجرد الكامل
+</div>
+
+<div class="audit-desc">
+فحص جميع منتجات المخزون ومراجعة النقدية المتوقعة.
+</div>
+
+</a>
+
+<a
+href="/audit/product"
+class="audit-card"
+>
+
+<div class="audit-icon">
+🔍
+</div>
+
+<div class="audit-name">
+مراجعة منتج
+</div>
+
+<div class="audit-desc">
+عرض التاريخ الكامل لأي منتج وحركاته خلال فترة زمنية محددة.
+</div>
+
+</a>
+
+</div>
+
+{% endblock %}

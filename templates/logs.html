@@ -1,0 +1,820 @@
+{% extends "base.html" %}
+
+{% block title %}
+السجل
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.logs-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.logs-btn{
+    background:#1f1f1f;
+    color:white;
+    border:1px solid #2f2f2f;
+    border-radius:10px;
+    padding:10px 14px;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.logs-btn:hover{
+    background:#2a2a2a;
+}
+
+.logs-stats{
+    display:flex;
+    gap:20px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+    font-size:15px;
+}
+
+.logs-filter{
+    background:#1f1f1f;
+    border:1px solid #2f2f2f;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.logs-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+}
+
+.logs-row input,
+.logs-row select{
+    flex:1;
+    min-width:150px;
+    background:#121212;
+    color:white;
+    border:1px solid #333;
+    border-radius:10px;
+    padding:12px;
+}
+
+.logs-table-wrap{
+    overflow:auto;
+    border:1px solid #2f2f2f;
+    border-radius:15px;
+}
+
+.logs-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.logs-table thead{
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.logs-table th{
+    background:#1b1b1b;
+    padding:14px;
+    text-align:right;
+    white-space:nowrap;
+}
+
+.logs-table td{
+    padding:12px;
+    vertical-align:top;
+}
+
+.logs-table tbody tr:nth-child(odd){
+    background:#181818;
+}
+
+.logs-table tbody tr:nth-child(even){
+    background:#222;
+}
+
+.logs-table tbody tr{
+    cursor:pointer;
+}
+
+.logs-table tbody tr:hover{
+    background:#2c2c2c;
+}
+
+.badge{
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    display:inline-block;
+}
+
+.badge-login{
+    background:#2e7d32;
+}
+
+.badge-security{
+    background:#c62828;
+}
+
+.badge-product{
+    background:#1565c0;
+}
+
+.badge-category{
+    background:#6a1b9a;
+}
+
+.badge-inventory{
+    background:#ef6c00;
+}
+
+.badge-expense{
+    background:#ad1457;
+}
+
+.badge-damaged{
+    background:#7f0000;
+}
+
+.badge-customer{
+    background:#00838f;
+}
+
+.badge-user{
+    background:#4527a0;
+}
+
+.badge-system{
+    background:#555;
+}
+
+.old-value{
+    color:#ff8a80;
+    font-weight:bold;
+}
+
+.new-value{
+    color:#81c784;
+    font-weight:bold;
+}
+
+.pagination{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.8);
+    z-index:99999;
+}
+
+.modal-content{
+    background:#1f1f1f;
+    max-width:800px;
+    margin:50px auto;
+    padding:20px;
+    border-radius:15px;
+    border:1px solid #333;
+    max-height:80vh;
+    overflow:auto;
+}
+
+.close-btn{
+    float:left;
+    cursor:pointer;
+    font-size:22px;
+}
+
+@media(max-width:768px){
+
+    .logs-row{
+        flex-direction:column;
+    }
+
+    .logs-row input,
+    .logs-row select{
+        width:100%;
+    }
+}
+
+</style>
+
+<h2>
+
+📋 السجل
+
+</h2>
+
+<br>
+
+<div class="logs-stats">
+
+<div>
+
+سجلات اليوم:
+<b>{{ today_count }}</b>
+
+</div>
+
+<div>
+
+فشل تسجيل الدخول:
+<b>{{ failed_count }}</b>
+
+</div>
+
+<div>
+
+إجمالي النتائج:
+<b>{{ total_logs }}</b>
+
+</div>
+
+</div>
+
+<div class="logs-toolbar">
+
+<a
+href="/logs?period=today"
+class="logs-btn"
+>
+
+اليوم
+
+</a>
+
+<a
+href="/logs?period=yesterday"
+class="logs-btn"
+>
+
+أمس
+
+</a>
+
+<a
+href="/logs?period=week"
+class="logs-btn"
+>
+
+الأسبوع
+
+</a>
+
+<a
+href="/logs?period=month"
+class="logs-btn"
+>
+
+الشهر
+
+</a>
+
+<a
+href="/logs"
+class="logs-btn"
+>
+
+الكل
+
+</a>
+
+<a
+href="/logs/export"
+class="logs-btn"
+>
+
+⬇ تصدير CSV
+
+</a>
+
+<a
+href="/logs"
+class="logs-btn"
+>
+
+🔄 إعادة تعيين
+
+</a>
+
+</div>
+
+<form method="GET">
+
+<div class="logs-filter">
+
+<div class="logs-row">
+
+<input
+type="text"
+name="search"
+placeholder="بحث..."
+value="{{ search }}"
+>
+
+<select name="user">
+
+<option value="">
+
+كل المستخدمين
+
+</option>
+
+{% for user in users %}
+
+<option
+value="{{ user }}"
+{% if user == selected_user %}
+selected
+{% endif %}
+>
+
+{{ user }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<select name="type">
+
+<option value="">
+
+كل الأنواع
+
+</option>
+
+{% for type in types %}
+
+<option
+value="{{ type }}"
+{% if type == selected_type %}
+selected
+{% endif %}
+>
+
+{{ type_names.get(type, type) }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+<div class="logs-row">
+
+<input
+type="date"
+name="from_date"
+value="{{ from_date }}"
+>
+
+<input
+type="date"
+name="to_date"
+value="{{ to_date }}"
+>
+
+<select name="sort">
+
+<option
+value="desc"
+{% if sort == "desc" %}
+selected
+{% endif %}
+>
+
+الأحدث أولاً
+
+</option>
+
+<option
+value="asc"
+{% if sort == "asc" %}
+selected
+{% endif %}
+>
+
+الأقدم أولاً
+
+</option>
+
+</select>
+
+<button
+type="submit"
+class="logs-btn"
+>
+
+بحث
+
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+<div class="logs-table-wrap">
+
+<table class="logs-table">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+
+<th>التاريخ</th>
+
+<th>المستخدم</th>
+
+<th>النوع</th>
+
+<th>العملية</th>
+
+<th>التفاصيل</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for log in logs %}
+
+<tr
+onclick='showDetails(
+{{ log.id }},
+`{{ log.created_at.strftime("%Y-%m-%d %I:%M:%S %p") }}`,
+`{% if log.user %}{{ log.user.username }}{% else %}-{% endif %}`,
+`{{ type_names.get(log.type, log.type) }}`,
+`{{ log.action|replace("`","") }}`,
+`{{ log.details|replace("`","") }}`
+)'
+>
+
+<td>
+
+{{ log.id }}
+
+</td>
+
+<td>
+
+{{ log.created_at.strftime("%Y-%m-%d %I:%M %p") }}
+
+</td>
+
+<td>
+
+{% if log.user %}
+{{ log.user.username }}
+{% else %}
+-
+{% endif %}
+
+</td>
+
+<td>
+
+{% if log.type == "LOGIN" %}
+<span class="badge badge-login">تسجيل الدخول</span>
+
+{% elif log.type == "SECURITY" %}
+<span class="badge badge-security">الأمان</span>
+
+{% elif log.type == "PRODUCT" %}
+<span class="badge badge-product">المنتجات</span>
+
+{% elif log.type == "CATEGORY" %}
+<span class="badge badge-category">التصنيفات</span>
+
+{% elif log.type == "INVENTORY" %}
+<span class="badge badge-inventory">المخزون</span>
+
+{% elif log.type == "EXPENSE" %}
+<span class="badge badge-expense">المصروفات</span>
+
+{% elif log.type == "DAMAGED" %}
+<span class="badge badge-damaged">التالف</span>
+
+{% elif log.type == "حسابات الدين" %}
+<span class="badge badge-customer">حسابات الدين</span>
+
+{% elif log.type == "الموظفين" %}
+<span class="badge badge-user">الموظفين</span>
+
+{% elif log.type == "SYSTEM" %}
+<span class="badge badge-system">النظام</span>
+
+{% else %}
+<span class="badge badge-system">{{ type_names.get(log.type, log.type) }}</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{% if 'إضافة' in log.action %}
+
+<b style="color:#4CAF50;">
+
+{{ log.action }}
+
+</b>
+
+{% elif 'حذف' in log.action %}
+
+<b style="color:#f44336;">
+
+{{ log.action }}
+
+</b>
+
+{% else %}
+
+<b>
+
+{{ log.action }}
+
+</b>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{% if "→" in log.details %}
+
+{% set parts = log.details.split("→") %}
+
+<div class="old-value">
+
+القديم
+
+<br>
+
+{{ parts[0] }}
+
+</div>
+
+<br>
+
+↓
+
+<br>
+
+<div class="new-value">
+
+الجديد
+
+<br>
+
+{{ parts[1] }}
+
+</div>
+
+{% else %}
+
+{{ log.details[:80] }}
+
+{% if log.details|length > 80 %}
+
+...
+
+{% endif %}
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% if total_pages > 1 %}
+
+<div class="pagination">
+
+{% if page > 1 %}
+
+<a
+class="logs-btn"
+href="?{{ query_string }}&page={{ page-1 }}"
+>
+
+السابق
+
+</a>
+
+{% endif %}
+
+<div class="logs-btn">
+
+{{ page }}
+
+/
+
+{{ total_pages }}
+
+</div>
+
+{% if page < total_pages %}
+
+<a
+class="logs-btn"
+href="?{{ query_string }}&page={{ page+1 }}"
+>
+
+التالي
+
+</a>
+
+{% endif %}
+
+</div>
+
+{% endif %}
+
+<div
+id="detailsModal"
+class="modal"
+onclick="closeDetails()"
+>
+
+<div
+class="modal-content"
+onclick="event.stopPropagation()"
+>
+
+<div
+class="close-btn"
+onclick="closeDetails()"
+>
+
+✖
+
+</div>
+
+<h3>
+
+تفاصيل السجل
+
+</h3>
+
+<br>
+
+<div id="modalBody">
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function showDetails(
+id,
+date,
+user,
+type,
+action,
+details
+){
+
+document
+.getElementById(
+"modalBody"
+)
+.innerHTML = `
+
+<b>رقم السجل:</b>
+${id}
+<br><br>
+
+<b>التاريخ:</b>
+${date}
+<br><br>
+
+<b>المستخدم:</b>
+${user}
+<br><br>
+
+<b>النوع:</b>
+${type}
+<br><br>
+
+<b>العملية:</b>
+
+<span style="
+font-weight:bold;
+color:
+${
+action.includes("إضافة")
+? "#4CAF50"
+:
+action.includes("حذف")
+? "#f44336"
+:
+"white"
+};
+">
+
+${action}
+
+</span>
+<br><br>
+
+<b>التفاصيل:</b>
+<br><br>
+
+${
+details.includes("→")
+
+?
+
+`<div class="old-value">
+
+القديم
+
+<br><br>
+
+${details.split("→")[0]}
+
+</div>
+
+<br>
+
+↓
+
+<br><br>
+
+<div class="new-value">
+
+الجديد
+
+<br><br>
+
+${details.split("→")[1]}
+
+</div>`
+
+:
+
+details
+
+}
+
+`;
+
+document
+.getElementById(
+"detailsModal"
+)
+.style.display =
+"block";
+
+}
+
+function closeDetails(){
+
+document
+.getElementById(
+"detailsModal"
+)
+.style.display =
+"none";
+
+}
+
+</script>
+
+{% endblock %}

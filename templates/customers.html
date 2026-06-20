@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}
+الدين
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+💳 حسابات الدين
+</h2>
+
+<form
+method="POST"
+action="/customers/add"
+>
+
+<input
+type="text"
+name="name"
+placeholder="اسم العميل"
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+إضافة حساب
+
+</button>
+
+</form>
+
+<hr style="margin:20px 0;">
+
+<div class="customer-sort-bar">
+
+<span class="customer-sort-label">
+ترتيب حسب:
+</span>
+
+<button
+type="button"
+class="customer-sort-btn active"
+data-sort="balance"
+>
+
+الرصيد
+
+</button>
+
+<button
+type="button"
+class="customer-sort-btn"
+data-sort="name"
+>
+
+الاسم
+
+</button>
+
+<button
+type="button"
+class="customer-sort-btn"
+data-sort="last_sale"
+>
+
+آخر بيع
+
+</button>
+
+</div>
+
+<div
+id="customerCards"
+class="customer-cards-grid"
+>
+
+{% for customer in customers %}
+
+<a
+href="/customer/{{ customer.id }}"
+class="big-card customer-card"
+data-name="{{ customer.name }}"
+data-balance="{{ customer.balance|d2 }}"
+data-last-sale="{{ customer.last_sale_ts }}"
+>
+
+<div class="big-card-title">
+
+{{ customer.name }}
+
+</div>
+
+<br>
+
+<div>
+
+الرصيد:
+
+<span
+style="
+font-weight:bold;
+
+{% if customer.balance > 0 %}
+
+color:#4CAF50;
+
+{% elif customer.balance < 0 %}
+
+color:#f44336;
+
+{% else %}
+
+color:#2196F3;
+
+{% endif %}
+"
+>
+
+{{ customer.balance|d2 }}
+
+د.أ
+
+</span>
+
+</div>
+
+</a>
+
+{% endfor %}
+
+</div>
+
+<script>
+(function(){
+
+    var grid = document.getElementById("customerCards");
+    var buttons = document.querySelectorAll(".customer-sort-btn");
+    var currentSort = "balance";
+    var sortAsc = false;
+
+    function sortCards(){
+
+        var cards = Array.from(
+            grid.querySelectorAll(".customer-card")
+        );
+
+        cards.sort(function(a, b){
+
+            var valA, valB;
+
+            if(currentSort === "name"){
+
+                valA = a.dataset.name || "";
+                valB = b.dataset.name || "";
+
+                var cmp = valA.localeCompare(
+                    valB,
+                    "ar"
+                );
+
+                return sortAsc ? cmp : -cmp;
+
+            }
+
+            if(currentSort === "balance"){
+
+                valA = parseFloat(a.dataset.balance) || 0;
+                valB = parseFloat(b.dataset.balance) || 0;
+
+            } else {
+
+                valA = parseFloat(a.dataset.lastSale) || 0;
+                valB = parseFloat(b.dataset.lastSale) || 0;
+
+            }
+
+            if(valA < valB){
+                return sortAsc ? -1 : 1;
+            }
+
+            if(valA > valB){
+                return sortAsc ? 1 : -1;
+            }
+
+            return 0;
+
+        });
+
+        cards.forEach(function(card){
+            grid.appendChild(card);
+        });
+
+    }
+
+    buttons.forEach(function(btn){
+
+        btn.addEventListener("click", function(){
+
+            var sortKey = btn.dataset.sort;
+
+            if(currentSort === sortKey){
+
+                sortAsc = !sortAsc;
+
+            } else {
+
+                currentSort = sortKey;
+                sortAsc = sortKey === "name";
+
+            }
+
+            buttons.forEach(function(b){
+                b.classList.remove("active");
+            });
+
+            btn.classList.add("active");
+            sortCards();
+
+        });
+
+    });
+
+    sortCards();
+
+})();
+</script>
+
+{% endblock %}

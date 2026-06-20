@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}
+المصروفات
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.logs-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.logs-btn{
+    background:#1f1f1f;
+    color:white;
+    border:1px solid #2f2f2f;
+    border-radius:10px;
+    padding:10px 14px;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.logs-btn:hover{
+    background:#2a2a2a;
+}
+
+.logs-filter{
+    background:#1f1f1f;
+    border:1px solid #2f2f2f;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.logs-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+}
+
+.logs-row input,
+.logs-row select{
+    flex:1;
+    min-width:150px;
+    background:#121212;
+    color:white;
+    border:1px solid #333;
+    border-radius:10px;
+    padding:12px;
+}
+
+.expense-form input{
+    width:100%;
+    padding:15px;
+    margin-bottom:10px;
+    border-radius:12px;
+    background:#121212;
+    color:white;
+    border:1px solid #333;
+}
+
+.expense-date{
+    color:#aaa;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+</style>
+
+<h2 style="margin-bottom:20px;">
+💸 المصروفات
+</h2>
+
+<form
+method="POST"
+action="/expenses/add"
+class="expense-form">
+
+<input
+type="text"
+name="title"
+placeholder="اسم المصروف"
+required>
+
+<input
+type="number"
+step="0.01"
+name="amount"
+placeholder="المبلغ"
+required>
+
+<input
+type="date"
+name="expense_date"
+required
+value="{{ today }}">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+إضافة المصروف
+
+</button>
+
+</form>
+
+<hr style="margin:20px 0;">
+
+<div class="logs-toolbar">
+
+<a
+href="/expenses?period=today"
+class="logs-btn"
+>
+
+اليوم
+
+</a>
+
+<a
+href="/expenses?period=yesterday"
+class="logs-btn"
+>
+
+أمس
+
+</a>
+
+<a
+href="/expenses?period=week"
+class="logs-btn"
+>
+
+الأسبوع
+
+</a>
+
+<a
+href="/expenses?period=month"
+class="logs-btn"
+>
+
+الشهر
+
+</a>
+
+<a
+href="/expenses"
+class="logs-btn"
+>
+
+الكل
+
+</a>
+
+</div>
+
+<form method="GET" class="logs-filter">
+
+<div class="logs-row">
+
+<input
+type="date"
+name="from_date"
+value="{{ from_date }}"
+>
+
+<input
+type="date"
+name="to_date"
+value="{{ to_date }}"
+>
+
+<button
+type="submit"
+class="logs-btn"
+>
+
+بحث
+
+</button>
+
+</div>
+
+</form>
+
+{% for expense in expenses %}
+
+<div class="big-card">
+
+<div class="big-card-title">
+
+{{ expense.title }}
+
+</div>
+
+{% if expense.expense_date %}
+
+<div class="expense-date">
+
+📅 {{ expense.expense_date.strftime('%Y-%m-%d') }}
+
+</div>
+
+{% endif %}
+
+<br>
+
+<div>
+
+{{ expense.amount|d2 }}
+د.أ
+
+</div>
+
+<br>
+
+<a
+href="/expenses/edit/{{ expense.id }}"
+style="
+color:#4CAF50;
+font-weight:bold;
+text-decoration:none;
+">
+
+✏️ تعديل
+
+</a>
+
+<br><br>
+
+<a
+href="/expenses/delete/{{ expense.id }}"
+onclick="return confirm('حذف المصروف؟')"
+style="
+color:#ff6b6b;
+font-weight:bold;
+text-decoration:none;
+">
+
+🗑️ حذف
+
+</a>
+
+</div>
+
+<br>
+
+{% endfor %}
+
+{% endblock %}

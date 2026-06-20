@@ -1,0 +1,870 @@
+{% extends "base.html" %}
+
+{% block title %}
+السلة
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+🛒 السلة
+
+</h2>
+
+<br>
+
+<div id="cartItems">
+
+</div>
+
+<br>
+
+<div
+class="big-card"
+style="
+padding:15px;
+">
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+">
+
+<span>
+
+عدد الأصناف
+
+</span>
+
+<span id="cartItemsCount">
+
+0
+
+</span>
+
+</div>
+
+<br>
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+">
+
+<span>
+
+عدد القطع
+
+</span>
+
+<span id="cartQtyCount">
+
+0
+
+</span>
+
+</div>
+
+<br>
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+font-size:22px;
+font-weight:bold;
+">
+
+<span>
+
+الإجمالي
+
+</span>
+
+<span id="cartGrandTotal">
+
+0
+
+</span>
+
+</div>
+
+</div>
+
+<br>
+
+<button
+type="button"
+id="cashCheckoutBtn"
+style="
+width:100%;
+padding:18px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+margin-bottom:10px;
+">
+
+🟢 بيع كاش
+
+</button>
+
+<button
+type="button"
+id="creditCheckoutBtn"
+style="
+width:100%;
+padding:18px;
+background:#1976D2;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+">
+
+🔵 بيع دين
+
+</button>
+<div
+id="customerPicker"
+style="
+display:none;
+margin-top:15px;
+">
+
+<div
+class="big-card"
+style="
+padding:15px;
+">
+
+<input
+type="text"
+id="customerSearch"
+placeholder="ابحث عن عميل..."
+style="
+width:100%;
+padding:12px;
+margin-bottom:15px;
+">
+
+<div id="customerResults">
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+const customers = [
+
+{% for customer in customers %}
+
+{
+    id: {{ customer.id }},
+    name: "{{ customer.name }}",
+    balance: {{ customer.balance | default(0) }}
+},
+
+{% endfor %}
+
+];
+function removeItem(
+    index
+){
+
+    if(
+        !confirm(
+            "حذف المنتج من السلة؟"
+        )
+    ){
+        return;
+    }
+
+    let cart = JSON.parse(
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+    );
+
+    cart.splice(
+        index,
+        1
+    );
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(
+            cart
+        )
+    );
+
+        loadCart();
+
+    let cartAfter = JSON.parse(
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+    );
+
+    if(
+        cartAfter.length === 0
+    ){
+        window.location =
+            "/home";
+
+        return;
+    }
+
+    if(
+        typeof updateCartBar
+        === "function"
+    ){
+        updateCartBar();
+    }
+}
+
+function changeQty(
+    index,
+    amount
+){
+
+    let cart = JSON.parse(
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+    );
+
+    let newQty =
+
+    cart[index].qty
+    +
+    amount;
+
+if(
+
+    amount > 0
+
+    &&
+
+    newQty >
+    cart[index].stock
+
+){
+    return;
+}
+
+cart[index].qty =
+    newQty;
+
+    if(
+        cart[index].qty <= 0
+    ){
+        cart.splice(
+            index,
+            1
+        );
+    }
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(
+            cart
+        )
+    );
+
+        loadCart();
+
+    let cartAfter = JSON.parse(
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+    );
+
+    if(
+        cartAfter.length === 0
+    ){
+        window.location =
+            "/home";
+
+        return;
+    }
+
+    if(
+        typeof updateCartBar
+        === "function"
+    ){
+        updateCartBar();
+    }
+}
+
+function loadCart(){
+
+    let cart = JSON.parse(
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+    );
+
+    let html = "";
+
+    let total = 0;
+
+    let totalQty = 0;
+
+    cart.forEach(
+        (item,index)=>{
+
+        total += (
+            item.qty *
+            item.price
+        );
+
+        totalQty += item.qty;
+
+        html += `
+
+<div
+class="big-card"
+style="
+padding:15px;
+margin-bottom:15px;
+position:relative;
+">
+
+<div
+onclick="
+removeItem(
+${index}
+)
+"
+style="
+position:absolute;
+left:15px;
+top:15px;
+cursor:pointer;
+font-size:20px;
+">
+
+❌
+
+</div>
+
+<div
+style="
+font-size:20px;
+font-weight:bold;
+">
+
+${item.name}
+
+</div>
+
+<br>
+
+<div
+style="
+display:flex;
+justify-content:center;
+align-items:center;
+gap:15px;
+">
+
+<button
+type="button"
+onclick="
+changeQty(
+${index},
+-1
+)
+">
+
+➖
+
+</button>
+
+<span
+style="
+font-size:20px;
+font-weight:bold;
+">
+
+${item.qty}
+
+</span>
+
+<button
+type="button"
+onclick="
+changeQty(
+${index},
+1
+)
+">
+
+➕
+
+</button>
+
+</div>
+
+<br>
+
+<div>
+
+السعر:
+${item.price}
+
+د.أ
+
+</div>
+
+<br>
+
+<div>
+
+المجموع:
+
+${formatDisplayNumber(
+item.qty *
+item.price
+)}
+
+د.أ
+
+</div>
+
+</div>
+
+`;
+
+    });
+
+    if(
+        cart.length === 0
+    ){
+
+        html = `
+
+<div class="big-card">
+
+السلة فارغة
+
+</div>
+
+`;
+
+    }
+
+    document.getElementById(
+        "cartItems"
+    ).innerHTML = html;
+
+    document.getElementById(
+        "cartGrandTotal"
+    ).innerText =
+        formatDisplayNumber(total);
+
+    document.getElementById(
+        "cartItemsCount"
+    ).innerText =
+        cart.length;
+
+    document.getElementById(
+        "cartQtyCount"
+    ).innerText =
+        totalQty;
+}
+
+function renderCustomers(
+    search
+){
+
+    let html = "";
+
+    customers.forEach(
+        customer => {
+
+        if(
+
+            !customer.name
+                .toLowerCase()
+                .includes(
+                    search.toLowerCase()
+                )
+
+        ){
+            return;
+        }
+
+        html += `
+
+<div
+class="big-card"
+style="
+min-height:auto;
+padding:12px;
+margin-bottom:10px;
+cursor:pointer;
+"
+onclick="
+selectCustomer(
+${customer.id}
+)
+">
+
+${customer.name}
+
+<br>
+
+رصيده:
+
+${formatDisplayNumber(customer.balance)}
+
+</div>
+
+`;
+
+    });
+
+    document
+        .getElementById(
+            "customerResults"
+        )
+        .innerHTML = html;
+}
+
+function selectCustomer(
+    customerId
+){
+
+    let customer = customers.find(
+
+        x =>
+        x.id ==
+        customerId
+
+    );
+
+    let cart = JSON.parse(
+
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+
+    );
+
+    let total = 0;
+
+    cart.forEach(item => {
+
+        total += (
+            item.qty *
+            item.price
+        );
+
+    });
+
+    let newBalance = (
+
+        customer.balance
+        -
+        total
+
+    );
+
+    document
+        .getElementById(
+            "customerResults"
+        )
+        .innerHTML = `
+
+<div
+class="big-card"
+style="
+padding:15px;
+">
+
+<h3>
+
+${customer.name}
+
+</h3>
+
+<br>
+
+<div>
+
+الرصيد الحالي:
+
+<strong>
+
+${formatDisplayNumber(customer.balance)}
+
+</strong>
+
+</div>
+
+<br>
+
+<div>
+
+إجمالي السلة:
+
+<strong>
+
+${formatDisplayNumber(total)}
+
+</strong>
+
+</div>
+
+<br>
+
+<div>
+
+الرصيد الجديد:
+
+<strong style="color:#ff6b6b;">
+
+${formatDisplayNumber(newBalance)}
+
+</strong>
+
+</div>
+
+<br>
+
+<button
+type="button"
+onclick="
+confirmCreditSale(
+${customer.id}
+)
+"
+style="
+width:100%;
+padding:15px;
+background:#1976D2;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+">
+
+تأكيد البيع
+
+</button>
+
+</div>
+
+`;
+
+}
+
+document.addEventListener(
+    "input",
+    function(e){
+
+        if(
+            e.target.id ===
+            "customerSearch"
+        ){
+
+            renderCustomers(
+                e.target.value
+            );
+
+        }
+
+    }
+);
+function confirmCreditSale(
+    customerId
+){
+
+    if(
+
+        !confirm(
+            "تأكيد البيع بالدين؟"
+        )
+
+    ){
+        return;
+    }
+
+    fetch(
+
+        "/cart-credit-checkout",
+
+        {
+
+            method:"POST",
+
+            headers:{
+
+                "Content-Type":
+                "application/json"
+
+            },
+
+            body:JSON.stringify({
+
+                customer_id:
+                customerId,
+
+                cart:JSON.parse(
+
+                    localStorage.getItem(
+                        "cart"
+                    ) || "[]"
+
+                )
+
+            })
+
+        }
+
+    )
+    .then(
+        response =>
+        response.json()
+    )
+    .then(
+        data => {
+
+            if(
+                data.success
+            ){
+
+                localStorage.removeItem(
+                    "cart"
+                );
+
+                if(
+                    typeof updateCartBar
+                    === "function"
+                ){
+                    updateCartBar();
+                }
+
+                alert(
+    "✅ تم البيع بالدين بنجاح"
+);
+
+window.location =
+    "/home";
+
+            }
+
+        }
+
+    );
+
+}
+loadCart();
+
+document
+    .getElementById(
+        "cashCheckoutBtn"
+    )
+    .addEventListener(
+        "click",
+        function(){
+
+            if(
+
+    !confirm(
+        "تأكيد بيع السلة؟"
+    )
+
+){
+    return;
+}
+
+fetch(
+    "/cart-checkout",
+    {
+        method:"POST",
+        headers:{
+            "Content-Type":
+            "application/json"
+        },
+        body:JSON.stringify({
+
+            cart:JSON.parse(
+
+                localStorage.getItem(
+                    "cart"
+                ) || "[]"
+
+            )
+
+        })
+    }
+)
+.then(
+    response =>
+    response.json()
+)
+.then(
+    data => {
+
+        if(
+    data.success
+){
+
+    localStorage.removeItem(
+        "cart"
+    );
+
+    if(
+        typeof updateCartBar
+        === "function"
+    ){
+        updateCartBar();
+    }
+
+    alert(
+        "✅ تم البيع بنجاح"
+    );
+
+    window.location =
+        "/home";
+}
+
+    }
+);
+
+        }
+    );
+
+document
+    .getElementById(
+        "creditCheckoutBtn"
+    )
+    .addEventListener(
+        "click",
+        function(){
+
+            document
+                .getElementById(
+                    "customerPicker"
+                )
+                .style.display =
+                "block";
+
+            renderCustomers("");
+
+        }
+    );
+
+</script>
+
+{% endblock %}

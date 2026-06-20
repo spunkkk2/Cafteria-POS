@@ -1,0 +1,541 @@
+/* Light mode — cool lavender palette */
+
+[data-theme="light"]{
+    /* 1 · off-white page */
+    --lm-page-bg:#f9f8fb;
+    /* 2 · pale lavender cards */
+    --lm-surface:#eceaf2;
+    --lm-surface-2:#e2e0ea;
+    --lm-surface-hover:#dedbe6;
+    /* 3 · cool grey borders */
+    --lm-border:#c9c5d3;
+    --lm-border-soft:#dedae6;
+    /* 4 · muted slate secondary text */
+    --lm-text-muted:#6e6a7c;
+    /* 5 · charcoal-blue primary text */
+    --lm-text:#353147;
+    --lm-shell-bg:#ffffff;
+    --lm-shell-border:#dedae6;
+    --lm-overlay:rgba(53,49,71,.28);
+    --lm-input-bg:#ffffff;
+    --lm-table-stripe:#f3f1f7;
+    --lm-table-hover:#e8e5f0;
+}
+
+[data-theme="light"] body{
+    background:var(--lm-page-bg);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .top-header{
+    background:var(--lm-shell-bg);
+    border-bottom:1px solid var(--lm-shell-border);
+}
+
+[data-theme="light"] .app-title,
+[data-theme="light"] .menu-btn{
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .user-name{
+    color:var(--lm-text-muted);
+}
+
+[data-theme="light"] .sidebar{
+    background:var(--lm-shell-bg);
+    border-left:1px solid var(--lm-shell-border);
+}
+
+[data-theme="light"] .sidebar-header{
+    border-bottom:1px solid var(--lm-shell-border);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .sidebar a{
+    color:var(--lm-text);
+    border-bottom:1px solid var(--lm-border-soft);
+}
+
+[data-theme="light"] .sidebar a:hover{
+    background:var(--lm-surface);
+}
+
+[data-theme="light"] .quick-action-btn:hover{
+    background:var(--lm-surface);
+}
+
+[data-theme="light"] .overlay{
+    background:var(--lm-overlay);
+}
+
+/* Page headings */
+[data-theme="light"] .container > h2,
+[data-theme="light"] .stats-container > h2,
+[data-theme="light"] .section-title,
+[data-theme="light"] .audit-title,
+[data-theme="light"] .accounting-title,
+[data-theme="light"] .review-title,
+[data-theme="light"] .audit-header .audit-title,
+[data-theme="light"] .accounting-header .accounting-title,
+[data-theme="light"] .review-header .review-title{
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .audit-subtitle,
+[data-theme="light"] .accounting-subtitle,
+[data-theme="light"] .review-subtitle,
+[data-theme="light"] .stats-subtitle{
+    color:var(--lm-text-muted);
+}
+
+[data-theme="light"] .home-divider{
+    background:var(--lm-border);
+}
+
+/* Cards, panels, accordions */
+[data-theme="light"] .big-card,
+[data-theme="light"] button.big-card,
+[data-theme="light"] .quick-stats,
+[data-theme="light"] .audit-card,
+[data-theme="light"] .home-accordion,
+[data-theme="light"] .kpi-card,
+[data-theme="light"] .stats-toolbar,
+[data-theme="light"] .health-panel,
+[data-theme="light"] .health-item,
+[data-theme="light"] .accordion,
+[data-theme="light"] .break-even-panel,
+[data-theme="light"] .summary-card,
+[data-theme="light"] .review-card,
+[data-theme="light"] .timeline-content,
+[data-theme="light"] .timeline-day,
+[data-theme="light"] .timeline-icon,
+[data-theme="light"] .toolbar-card,
+[data-theme="light"] .insight-panel,
+[data-theme="light"] .statement-panel,
+[data-theme="light"] .statement-group,
+[data-theme="light"] .buy-card,
+[data-theme="light"] .buy-product-icon,
+[data-theme="light"] .buy-modal-sheet,
+[data-theme="light"] .logs-filter,
+[data-theme="light"] .logs-table-wrap,
+[data-theme="light"] .modal-content,
+[data-theme="light"] .info-modal .modal-content,
+[data-theme="light"] .permission-option,
+[data-theme="light"] .customer-sort-btn,
+[data-theme="light"] .logs-btn,
+[data-theme="light"] .buy-step-btn,
+[data-theme="light"] .buy-modal-cancel,
+[data-theme="light"] details.inventory-category > summary,
+[data-theme="light"] .inventory-item{
+    background:var(--lm-surface);
+    color:var(--lm-text);
+    border-color:var(--lm-border);
+}
+
+[data-theme="light"] .audit-card:hover,
+[data-theme="light"] .big-card:hover,
+[data-theme="light"] .customer-sort-btn:hover,
+[data-theme="light"] .logs-btn:hover,
+[data-theme="light"] .buy-step-btn:hover{
+    background:var(--lm-surface-hover);
+}
+
+[data-theme="light"] .health-item,
+[data-theme="light"] .statement-group,
+[data-theme="light"] .timeline-icon{
+    background:var(--lm-surface-2);
+}
+
+/* Primary text on surfaces */
+[data-theme="light"] .big-card-title,
+[data-theme="light"] .kpi-title,
+[data-theme="light"] .break-title,
+[data-theme="light"] .audit-name,
+[data-theme="light"] .break-percent,
+[data-theme="light"] .statement-heading,
+[data-theme="light"] .statement-row,
+[data-theme="light"] .statement-total,
+[data-theme="light"] .statement-net,
+[data-theme="light"] .home-accordion,
+[data-theme="light"] .accordion,
+[data-theme="light"] .summary-value,
+[data-theme="light"] .kpi-value,
+[data-theme="light"] .health-value,
+[data-theme="light"] .quick-number,
+[data-theme="light"] .home-accordion-content .quick-number,
+[data-theme="light"] .timeline-middle,
+[data-theme="light"] .timeline-top strong,
+[data-theme="light"] .big-card strong,
+[data-theme="light"] .big-card h3,
+[data-theme="light"] .big-card details,
+[data-theme="light"] .big-card details summary{
+    color:var(--lm-text);
+}
+
+/* Secondary / muted text */
+[data-theme="light"] .home-accordion-arrow,
+[data-theme="light"] .audit-desc,
+[data-theme="light"] .summary-label,
+[data-theme="light"] .kpi-label,
+[data-theme="light"] .health-label,
+[data-theme="light"] .toolbar-group label,
+[data-theme="light"] .toolbar-item label,
+[data-theme="light"] .review-label,
+[data-theme="light"] .break-note,
+[data-theme="light"] .timeline-date,
+[data-theme="light"] .timeline-bottom,
+[data-theme="light"] .modal-text,
+[data-theme="light"] .kpi-desc{
+    color:var(--lm-text-muted);
+}
+
+/* Semantic colors */
+[data-theme="light"] .positive-balance,
+[data-theme="light"] .green,
+[data-theme="light"] .summary-green,
+[data-theme="light"] .change-positive,
+[data-theme="light"] .net-positive{
+    color:#2e9e5a !important;
+}
+
+[data-theme="light"] .negative-balance,
+[data-theme="light"] .red,
+[data-theme="light"] .summary-red,
+[data-theme="light"] .change-negative,
+[data-theme="light"] .net-negative{
+    color:#d64545 !important;
+}
+
+[data-theme="light"] .orange,
+[data-theme="light"] .summary-orange{
+    color:#c47f17 !important;
+}
+
+[data-theme="light"] .white,
+[data-theme="light"] .kpi-value.white{
+    color:var(--lm-text) !important;
+}
+
+/* Tables */
+[data-theme="light"] .stats-table,
+[data-theme="light"] .logs-table{
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .stats-table th,
+[data-theme="light"] .logs-table th{
+    background:var(--lm-surface-2);
+    color:var(--lm-text);
+    border-color:var(--lm-border);
+}
+
+[data-theme="light"] .stats-table td,
+[data-theme="light"] .logs-table td{
+    color:var(--lm-text);
+    border-color:var(--lm-border-soft);
+}
+
+[data-theme="light"] .stats-table tbody tr:nth-child(even),
+[data-theme="light"] .logs-table tbody tr:nth-child(odd){
+    background:var(--lm-table-stripe);
+}
+
+[data-theme="light"] .stats-table tbody tr:nth-child(odd),
+[data-theme="light"] .logs-table tbody tr:nth-child(even){
+    background:var(--lm-surface);
+}
+
+[data-theme="light"] .stats-table tr:hover,
+[data-theme="light"] .logs-table tbody tr:hover{
+    background:var(--lm-table-hover);
+}
+
+[data-theme="light"] .stats-table tbody tr:hover td{
+    color:var(--lm-text);
+}
+
+/* Inputs */
+[data-theme="light"] .toolbar-group select,
+[data-theme="light"] .toolbar-group input,
+[data-theme="light"] .toolbar-item select,
+[data-theme="light"] .toolbar-item input,
+[data-theme="light"] .review-select,
+[data-theme="light"] .logs-row input,
+[data-theme="light"] .logs-row select,
+[data-theme="light"] .buy-price-input,
+[data-theme="light"] form[action="/search"] input,
+[data-theme="light"] .container > form > input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="light"] .container > form > select,
+[data-theme="light"] .container > form > textarea{
+    background:var(--lm-input-bg);
+    border:1px solid var(--lm-border);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .logs-btn.active{
+    background:#b71c1c;
+    border-color:#b71c1c;
+    color:#ffffff;
+}
+
+[data-theme="light"] .customer-sort-btn.active{
+    background:#5b5670;
+    border-color:#5b5670;
+    color:#ffffff;
+}
+
+[data-theme="light"] .apply-btn,
+[data-theme="light"] .toolbar-btn,
+[data-theme="light"] .buy-submit-btn,
+[data-theme="light"] .buy-modal-confirm,
+[data-theme="light"] .review-btn{
+    color:#ffffff;
+}
+
+[data-theme="light"] .reset-btn,
+[data-theme="light"] .close-btn{
+    background:var(--lm-text-muted);
+    color:#ffffff;
+}
+
+/* Override inline dark surfaces */
+[data-theme="light"] [style*="background:#121212"],
+[data-theme="light"] [style*="background: #121212"],
+[data-theme="light"] [style*="background:#1a1a1a"],
+[data-theme="light"] [style*="background: #1a1a1a"],
+[data-theme="light"] [style*="background:#1b1b1b"],
+[data-theme="light"] [style*="background:#1c1c1c"],
+[data-theme="light"] [style*="background:#1e1e1e"],
+[data-theme="light"] [style*="background:#1f1f1f"],
+[data-theme="light"] [style*="background:#181818"],
+[data-theme="light"] [style*="background:#222"],
+[data-theme="light"] [style*="background:#252525"],
+[data-theme="light"] [style*="background:#2a2a2a"],
+[data-theme="light"] [style*="background:#2b2b2b"],
+[data-theme="light"] [style*="background:#2c2c2c"],
+[data-theme="light"] [style*="background:#2f2f2f"],
+[data-theme="light"] [style*="background:#333"]{
+    background:var(--lm-surface) !important;
+    color:var(--lm-text) !important;
+    border-color:var(--lm-border) !important;
+}
+
+/* Override inline light text on cards */
+[data-theme="light"] [style*="color:white"],
+[data-theme="light"] [style*="color: white"],
+[data-theme="light"] [style*="color:#fff"],
+[data-theme="light"] [style*="color:#ffffff"]{
+    color:var(--lm-text) !important;
+}
+
+[data-theme="light"] [style*="color:#aaa"],
+[data-theme="light"] [style*="color:#999"],
+[data-theme="light"] [style*="color:#888"],
+[data-theme="light"] [style*="color:#bdbdbd"]{
+    color:var(--lm-text-muted) !important;
+}
+
+[data-theme="light"] [style*="color:#f44336"]{
+    color:#d64545 !important;
+}
+
+[data-theme="light"] [style*="color:#ff9800"]{
+    color:#c47f17 !important;
+}
+
+[data-theme="light"] [style*="border:1px solid #333"],
+[data-theme="light"] [style*="border:1px solid #2f2f2f"],
+[data-theme="light"] [style*="border:1px solid #2a2a2a"],
+[data-theme="light"] [style*="border-bottom:1px solid #2a2a2a"],
+[data-theme="light"] [style*="border-bottom:1px solid #333"]{
+    border-color:var(--lm-border) !important;
+}
+
+[data-theme="light"] .progress-track{
+    background:var(--lm-surface-2);
+}
+
+[data-theme="light"] .statement-total,
+[data-theme="light"] .insight-row{
+    border-color:var(--lm-border);
+    border-bottom-color:var(--lm-border);
+}
+
+[data-theme="light"] .buy-balance-pill{
+    background:var(--lm-surface);
+    border-color:var(--lm-border);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .buy-balance-pill.positive{
+    color:#2e9e5a;
+    border-color:#9fd4b3;
+    background:#edf7f0;
+}
+
+[data-theme="light"] .buy-balance-pill.negative{
+    color:#d64545;
+    border-color:#e8b4b4;
+    background:#fdf0f0;
+}
+
+[data-theme="light"] #confirmModal,
+[data-theme="light"] .info-modal,
+[data-theme="light"] .modal{
+    background:var(--lm-overlay);
+}
+
+[data-theme="light"] #cartBar{
+    color:#ffffff;
+}
+
+[data-theme="light"] .buy-preview-value.positive{
+    color:#2e9e5a;
+}
+
+[data-theme="light"] .buy-preview-value.negative{
+    color:#d64545;
+}
+
+[data-theme="light"] .badge-login,
+[data-theme="light"] .badge-security,
+[data-theme="light"] .badge-product,
+[data-theme="light"] .badge-category,
+[data-theme="light"] .badge-inventory,
+[data-theme="light"] .badge-expense,
+[data-theme="light"] .badge-damaged,
+[data-theme="light"] .badge-system{
+    color:#ffffff;
+}
+
+[data-theme="light"] .inv-details-modal{
+    background:var(--lm-overlay);
+}
+
+[data-theme="light"] .inv-details-content{
+    background:var(--lm-surface);
+    border-color:var(--lm-border);
+    box-shadow:0 20px 60px rgba(0,0,0,.15);
+}
+
+[data-theme="light"] .inv-details-header{
+    border-bottom-color:var(--lm-border);
+}
+
+[data-theme="light"] .inv-details-header h3{
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .inv-details-section-title,
+[data-theme="light"] .inv-detail-card-label,
+[data-theme="light"] .inv-detail-row-label{
+    color:var(--lm-text-muted);
+}
+
+[data-theme="light"] .inv-detail-card,
+[data-theme="light"] .inv-detail-row{
+    background:var(--lm-surface-2);
+    border-color:var(--lm-border);
+}
+
+[data-theme="light"] .inv-detail-row-highlight{
+    background:linear-gradient(135deg,#e8f5e9 0%,var(--lm-surface-2) 100%);
+    border-color:#a5d6a7;
+}
+
+[data-theme="light"] .inv-details-close,
+[data-theme="light"] .inv-details-btn{
+    background:var(--lm-surface-2);
+    color:var(--lm-text);
+    border:1px solid var(--lm-border);
+}
+
+[data-theme="light"] .inv-details-close:hover,
+[data-theme="light"] .inv-details-btn:hover{
+    background:var(--lm-surface-hover);
+}
+
+[data-theme="light"] .inv-value-cost,
+[data-theme="light"] .inv-detail-cost .inv-detail-card-value{
+    color:#c47f17 !important;
+}
+
+[data-theme="light"] .inv-value-revenue,
+[data-theme="light"] .inv-detail-sell .inv-detail-card-value{
+    color:#1976d2 !important;
+}
+
+[data-theme="light"] .inv-value-profit{
+    color:#2e9e5a !important;
+}
+
+/* Home — quick cash sale cards & modal */
+[data-theme="light"] .quick-sale-card{
+    background:linear-gradient(145deg,#edf7f0 0%,var(--lm-surface) 55%);
+    border-color:#b8dfc4;
+    box-shadow:0 2px 10px rgba(46,158,90,.1);
+}
+
+[data-theme="light"] .quick-sale-card:hover{
+    background:linear-gradient(145deg,#e3f2e8 0%,var(--lm-surface-hover) 55%);
+    border-color:#2e9e5a;
+}
+
+[data-theme="light"] .quick-sale-card.disabled{
+    background:var(--lm-surface-2);
+    border-color:var(--lm-border);
+    opacity:0.55;
+    box-shadow:none;
+}
+
+[data-theme="light"] .quick-sale-card.disabled:hover{
+    background:var(--lm-surface-2);
+    border-color:var(--lm-border);
+}
+
+[data-theme="light"] .quick-sale-name{
+    color:var(--lm-text);
+}
+
+[data-theme="light"] .quick-sale-price{
+    color:#2e9e5a;
+}
+
+[data-theme="light"] #quickSaleModal{
+    background:var(--lm-overlay);
+}
+
+[data-theme="light"] #quickSaleModal .quick-sale-panel{
+    background:var(--lm-shell-bg);
+    border-top:1px solid var(--lm-border);
+    box-shadow:0 -8px 32px rgba(53,49,71,.12);
+}
+
+[data-theme="light"] #quickSaleModal .quick-sale-panel h3,
+[data-theme="light"] #quickSaleModal .quick-sale-panel > div{
+    color:var(--lm-text);
+}
+
+[data-theme="light"] #quickSaleModal .quick-sale-actions input{
+    background:var(--lm-input-bg);
+    border:1px solid var(--lm-border);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] #quickSaleModal .quick-sale-actions button{
+    background:var(--lm-surface-2);
+    border:1px solid var(--lm-border);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] #quickSaleModal .quick-close-btn{
+    background:var(--lm-surface-2);
+    border:1px solid var(--lm-border);
+    color:var(--lm-text);
+}
+
+[data-theme="light"] #quickSaleModal .quick-cash-btn{
+    background:#2e9e5a;
+    color:#ffffff;
+    box-shadow:0 4px 14px rgba(46,158,90,.25);
+}

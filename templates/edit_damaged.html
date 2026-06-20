@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}
+تعديل التالف
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+🗑️ تعديل التالف
+
+</h2>
+
+<br>
+
+<div class="big-card">
+
+{{ item.product.name }}
+
+</div>
+
+<br>
+
+<form method="POST">
+
+<input
+type="number"
+name="quantity"
+value="{{ item.quantity }}"
+min="0"
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+">
+
+<input
+type="date"
+name="damaged_date"
+{% if item.damaged_date %}
+value="{{ item.damaged_date.strftime('%Y-%m-%d') }}"
+{% endif %}
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+حفظ
+
+</button>
+
+</form>
+
+<br>
+
+<div class="big-card">
+
+0 = حذف التالف واسترجاعه للمخزون
+
+</div>
+
+{% endblock %}

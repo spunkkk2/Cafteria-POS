@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ category.name }}
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+
+    {{ category.icon }}
+    {{ category.name }}
+
+</h2>
+
+<div class="card-grid">
+
+{% for product in products %}
+
+{% if inventory_map[product.id] > 0 %}
+
+<div
+class="big-card"
+onclick="
+openProduct(
+'{{ product.id }}',
+'{{ product.name }}',
+'{{ product.sell_price|d2 }}',
+'{{ inventory_map[product.id] }}'
+)
+"
+style="cursor:pointer;">
+
+    <div class="big-card-title">
+
+        {{ product.name }}
+
+    </div>
+
+    <br>
+
+    <div>
+
+        {{ product.sell_price|d2 }}
+        د.أ
+
+    </div>
+
+    <br>
+
+    <div style="font-size:12px;color:#aaa;">
+
+        المتوفر:
+        {{ inventory_map[product.id] }}
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div
+class="big-card"
+style="
+opacity:.5;
+background:#331111;
+cursor:not-allowed;
+">
+
+    <div class="big-card-title">
+
+        🔴 {{ product.name }}
+
+    </div>
+
+    <br>
+
+    <div
+    style="
+    color:#ff6b6b;
+    font-weight:bold;
+    ">
+
+        نفد المخزون
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+{% include "cart_modal.html" %}
+
+<script>
+
+let currentProductId = null;
+let currentPrice = 0;
+let currentQty = 1;
+let currentStock = 0;
+
+function openProduct(
+    id,
+    name,
+    price,
+    stock
+){
+
+    currentProductId = id;
+
+    currentPrice = parseFloat(
+        price
+    );
+    document
+    .getElementById(
+        "modalPrice"
+    )
+    .value =
+    currentPrice;
+
+    currentQty = 1;
+    
+    currentStock = parseInt(
+    stock
+);
+
+    document.getElementById(
+        "modalProductName"
+    ).innerText = name;
+
+    updateTotal();
+
+    document.getElementById(
+        "cartModal"
+    ).style.display = "block";
+}
+
+function closeModal(){
+
+    document.getElementById(
+        "cartModal"
+    ).style.display = "none";
+}
+
+function changeQty(amount){
+
+    currentQty += amount;
+    if(
+        currentQty >
+        currentStock
+    ){
+
+        currentQty =
+            currentStock;
+
+    }
+
+    if(currentQty < 1){
+
+        currentQty = 1;
+    }
+
+    updateTotal();
+}
+function changePrice(
+    amount
+){
+
+    let input =
+
+        document.getElementById(
+            "modalPrice"
+        );
+
+    let price = parseFloat(
+        input.value
+    ) || 0;
+
+    price += amount;
+
+    if(
+        price < 0
+    ){
+        price = 0;
+    }
+
+    input.value =
+        formatDisplayNumber(price);
+
+    updateTotal();
+}
+function updateTotal(){
+    currentPrice = parseFloat(
+
+    document
+        .getElementById(
+            "modalPrice"
+        )
+        .value
+
+) || 0;
+
+    document.getElementById(
+        "modalQty"
+    ).innerText = currentQty;
+
+    document.getElementById(
+        "modalTotal"
+    ).innerText =
+        formatDisplayNumber(
+            currentQty *
+            currentPrice
+        );
+}
+
+function directSale(){
+
+    let productName =
+
+        document.getElementById(
+            "modalProductName"
+        ).innerText;
+
+    let cart = JSON.parse(
+
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+
+    );
+
+    let cartItems = cart.length;
+
+    let message =
+
+        `بيع مباشر لـ ${currentQty} ${productName} ؟\n\nتأكيد البيع؟`;
+
+    if(
+        cartItems > 0
+    ){
+
+        message =
+
+            `⚠ سيتم بيع ${currentQty} ${productName} فقط\n\nالسلة تحتوي على ${cartItems} صنف آخر\n\nهل تريد المتابعة؟`;
+
+    }
+
+        if(
+        !confirm(
+            message
+        )
+    ){
+        return;
+    }
+
+    fetch(
+
+        "/direct-sale",
+
+        {
+
+            method:"POST",
+
+            headers:{
+
+                "Content-Type":
+                "application/json"
+
+            },
+
+            body:JSON.stringify({
+
+                product_id:
+                currentProductId,
+
+                qty:
+                currentQty,
+
+                price:
+                currentPrice
+
+            })
+
+        }
+
+    )
+    .then(
+        response =>
+        response.json()
+    )
+    .then(
+        data => {
+
+            if(
+                data.success
+            ){
+
+                alert(
+                    "✅ تم البيع بنجاح"
+                );
+
+                window.location =
+                    "/home";
+            }
+
+        }
+    );
+
+}
+
+
+function addToCart(){
+
+    let cart = JSON.parse(
+
+        localStorage.getItem(
+            "cart"
+        ) || "[]"
+
+    );
+
+    let existing =
+        cart.find(
+
+            x =>
+            x.id ==
+            currentProductId
+
+        );
+
+    if(existing){
+
+        existing.qty +=
+            currentQty;
+
+    }else{
+
+        cart.push({
+
+    id:
+    currentProductId,
+
+    name:
+    document.getElementById(
+        "modalProductName"
+    ).innerText,
+
+    qty:
+    currentQty,
+
+    price:
+    currentPrice,
+
+    stock:
+    currentStock
+
+});
+
+    }
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(cart)
+    );
+
+    closeModal();
+
+    updateCartBar();
+
+    window.location.hash =
+        "cart";
+    }
+
+updateCartBar();
+
+
+
+</script>
+{% endblock %}

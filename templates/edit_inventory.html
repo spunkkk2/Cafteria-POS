@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}
+تعديل المخزون
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+📦 تعديل المخزون
+
+</h2>
+
+<br>
+
+<div class="big-card">
+
+{{ item.product.name }}
+
+</div>
+
+<br>
+
+<form method="POST">
+
+<input
+type="number"
+name="quantity"
+value="{{ item.quantity }}"
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+حفظ التعديلات
+
+</button>
+
+</form>
+
+{% endblock %}

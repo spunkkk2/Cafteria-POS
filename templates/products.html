@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}
+المنتجات
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+إدارة المنتجات
+</h2>
+
+<form method="POST" action="/products/add">
+
+    <input
+        type="text"
+        name="name"
+        placeholder="اسم المنتج"
+        required
+        style="
+            width:100%;
+            padding:15px;
+            margin-bottom:10px;
+            border:none;
+            border-radius:12px;
+        "
+    >
+
+    <input
+        type="number"
+        step="0.01"
+        name="price"
+        placeholder="سعر البيع"
+        required
+        style="
+            width:100%;
+            padding:15px;
+            margin-bottom:10px;
+            border:none;
+            border-radius:12px;
+        "
+    >
+
+    <input
+        type="number"
+        step="0.01"
+        name="cost_price"
+        placeholder="تكلفة المنتج"
+        required
+        style="
+            width:100%;
+            padding:15px;
+            margin-bottom:10px;
+            border:none;
+            border-radius:12px;
+        "
+    >
+
+    <select
+        name="category_id"
+        required
+        style="
+            width:100%;
+            padding:15px;
+            margin-bottom:15px;
+            border:none;
+            border-radius:12px;
+        "
+    >
+
+        {% for category in categories %}
+
+        <option value="{{ category.id }}">
+            {{ category.icon }}
+            {{ category.name }}
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <button
+        type="submit"
+        style="
+            width:100%;
+            padding:15px;
+            border:none;
+            border-radius:12px;
+            cursor:pointer;
+        "
+    >
+        إضافة منتج
+    </button>
+
+</form>
+
+<hr style="margin:20px 0;">
+
+{% for category in categories %}
+
+<details
+class="inventory-category"
+style="margin-bottom:15px;"
+>
+
+<summary
+style="
+padding:15px;
+border-radius:12px;
+background:#222;
+cursor:pointer;
+font-weight:bold;
+font-size:18px;
+list-style:none;
+"
+>
+
+{{ category.icon }}
+{{ category.name }}
+
+-
+
+{{ category_stats[category.id]["products"] }}
+منتج
+
+</summary>
+
+<div
+style="
+margin-top:10px;
+display:flex;
+flex-direction:column;
+gap:10px;
+padding:10px 0;
+"
+>
+
+{% for product in products %}
+
+{% if product.category_id == category.id %}
+
+<div
+style="
+background:#1e1e1e;
+padding:15px;
+border-radius:12px;
+border:1px solid #333;
+"
+>
+
+<div class="big-card-title">
+{{ product.name }}
+</div>
+
+<br>
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+gap:15px;
+flex-wrap:wrap;
+"
+>
+
+<div>
+
+<div style="color:#aaa;font-size:13px;">
+سعر البيع
+</div>
+
+<div style="font-weight:bold;color:#4CAF50;">
+{{ product.sell_price|d2 }} د.أ
+</div>
+
+</div>
+
+<div style="text-align:center;">
+
+<div style="color:#aaa;font-size:13px;">
+الربح
+</div>
+
+<div
+style="
+font-weight:bold;
+{% if (product.sell_price - product.cost_price) >= 0 %}
+color:#64B5F6;
+{% else %}
+color:#f44336;
+{% endif %}
+"
+>
+{{ (product.sell_price - product.cost_price)|d2 }} د.أ
+</div>
+
+</div>
+
+<div style="text-align:left;">
+
+<div style="color:#aaa;font-size:13px;">
+التكلفة
+</div>
+
+<div style="font-weight:bold;color:#ffb74d;">
+{{ product.cost_price|d2 }} د.أ
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<a
+href="/products/edit/{{ product.id }}"
+style="
+color:#4CAF50;
+text-decoration:none;
+font-weight:bold;
+"
+>
+
+✏️ تعديل
+
+</a>
+
+&nbsp;&nbsp;
+
+<a
+href="/products/delete/{{ product.id }}"
+onclick="return confirm('حذف المنتج؟')"
+style="
+color:#ff6b6b;
+text-decoration:none;
+font-weight:bold;
+"
+>
+
+🗑️ حذف
+
+</a>
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+</details>
+
+{% endfor %}
+
+{% endblock %}

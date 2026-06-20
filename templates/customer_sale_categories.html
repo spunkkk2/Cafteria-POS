@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}
+بيع من الرصيد
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+{{ customer.name }}
+
+</h2>
+
+<p>
+
+الرصيد:
+{{ customer.balance|d2 }} د.أ
+
+</p>
+
+<div class="card-grid">
+
+{% for category in categories %}
+
+<a
+href="/customer/{{ customer.id }}/sale/category/{{ category.id }}"
+class="big-card">
+
+<div class="big-card-icon">
+{{ category.icon }}
+</div>
+
+<div class="big-card-title">
+{{ category.name }}
+</div>
+
+</a>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

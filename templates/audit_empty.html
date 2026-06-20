@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}
+الجرد
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.empty-wrap{
+max-width:700px;
+margin:auto;
+}
+
+.empty-card{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:22px;
+padding:40px;
+text-align:center;
+}
+
+.empty-icon{
+font-size:70px;
+margin-bottom:20px;
+}
+
+.empty-title{
+font-size:28px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+.empty-message{
+font-size:18px;
+color:#aaa;
+margin-bottom:25px;
+}
+
+.empty-btn{
+display:inline-block;
+padding:12px 24px;
+background:#2e7d32;
+color:white;
+text-decoration:none;
+border-radius:12px;
+font-weight:bold;
+}
+
+</style>
+
+<div class="empty-wrap">
+
+<div class="empty-card">
+
+<div class="empty-icon">
+✅
+</div>
+
+<div class="empty-title">
+{{ title }}
+</div>
+
+<div class="empty-message">
+{{ message }}
+</div>
+
+<a
+href="/audit"
+class="empty-btn"
+>
+
+العودة للجرد
+
+</a>
+
+</div>
+
+</div>
+
+{% endblock %}

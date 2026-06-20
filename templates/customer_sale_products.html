@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>
+
+{{ customer.name }}
+
+</h2>
+
+<p>
+
+الرصيد:
+{{ customer.balance|d2 }} د.أ
+
+</p>
+
+<div class="card-grid">
+
+{% for product in products %}
+
+<a
+href="/customer/{{ customer.id }}/buy-confirm/{{ product.id }}"
+style="
+text-decoration:none;
+width:100%;
+display:block;
+">
+
+<button
+type="submit"
+class="big-card"
+style="width:100%;color:white;">
+
+<div class="big-card-title">
+
+{{ product.name }}
+
+</div>
+
+<div>
+
+{{ product.sell_price|d2 }}
+د.أ
+
+</div>
+
+</button>
+
+</a>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

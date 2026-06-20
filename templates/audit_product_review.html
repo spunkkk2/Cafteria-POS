@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}
+مراجعة منتج
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.review-wrap{
+max-width:800px;
+margin:auto;
+}
+
+.review-header{
+margin-bottom:25px;
+}
+
+.review-title{
+font-size:30px;
+font-weight:bold;
+}
+
+.review-subtitle{
+color:#999;
+margin-top:8px;
+}
+
+.review-card{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:22px;
+padding:25px;
+}
+
+.review-group{
+margin-bottom:20px;
+}
+
+.review-label{
+font-size:15px;
+color:#aaa;
+margin-bottom:8px;
+}
+
+.review-select{
+width:100%;
+padding:16px;
+border-radius:14px;
+border:1px solid #333;
+background:#2a2a2a;
+color:white;
+font-size:16px;
+}
+
+.review-btn{
+width:100%;
+padding:16px;
+border:none;
+border-radius:14px;
+background:#2e7d32;
+color:white;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.review-btn:hover{
+opacity:.95;
+}
+
+</style>
+
+<div class="review-wrap">
+
+<div class="review-header">
+
+<div class="review-title">
+🔍 مراجعة منتج
+</div>
+
+<div class="review-subtitle">
+عرض جميع حركات المنتج خلال فترة زمنية محددة
+</div>
+
+</div>
+
+<div class="review-card">
+
+<form
+method="GET"
+action="/audit/product-history"
+>
+
+<div class="review-group">
+
+<div class="review-label">
+📂 التصنيف
+</div>
+
+<select
+id="categorySelect"
+class="review-select"
+
+>
+
+<option value="">
+جميع التصنيفات
+</option>
+
+{% for category in categories %}
+
+<option
+value="{{ category.id }}"
+>
+
+{{ category.icon }}
+{{ category.name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+<div class="review-group">
+
+<div class="review-label">
+📦 المنتج
+</div>
+
+<select
+name="product_id"
+id="productSelect"
+class="review-select"
+required
+
+>
+
+{% for product in products %}
+
+<option
+value="{{ product.id }}"
+data-category="{{ product.category_id }}"
+>
+
+{{ product.category.icon }}
+{{ product.name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+<div class="review-group">
+
+<div class="review-label">
+📅 الفترة الزمنية
+</div>
+
+<select
+name="period"
+class="review-select"
+
+>
+
+<option value="today">
+اليوم
+</option>
+
+<option value="week">
+هذا الأسبوع
+</option>
+
+<option value="month" selected>
+هذا الشهر
+</option>
+
+<option value="all">
+كل الفترات
+</option>
+
+</select>
+
+</div>
+
+<button
+type="submit"
+class="review-btn"
+
+>
+
+🔍 عرض السجل
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<script>
+
+const categorySelect =
+document.getElementById(
+'categorySelect'
+);
+
+const productSelect =
+document.getElementById(
+'productSelect'
+);
+
+categorySelect.addEventListener(
+
+'change',
+
+function(){
+
+const categoryId =
+this.value;
+
+for(
+const option
+of
+productSelect.options
+){
+
+option.hidden =
+
+categoryId
+
+&&
+
+option.dataset.category
+!== categoryId;
+
+}
+
+}
+
+);
+
+</script>
+
+{% endblock %}

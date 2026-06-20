@@ -1,0 +1,75 @@
+<div class="card-grid">
+
+<div class="big-card">
+
+<div class="big-card-title">
+عدد العمليات
+</div>
+
+<div class="quick-number stat-count">
+{{ total_transactions|default(0) }}
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+المبيعات
+</div>
+
+<div class="quick-number stat-sales">
+{{ total_sales|default(0)|d2 }}
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+الربح
+</div>
+
+<div class="quick-number stat-profit">
+{{ total_profit|default(0)|d2 }}
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+الكاش
+</div>
+
+<div class="quick-number stat-cash">
+{{ cash_sales|default(0)|d2 }}
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+الدين
+</div>
+
+<div class="quick-number stat-credit">
+{{ credit_sales|default(0)|d2 }}
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+متوسط العملية
+</div>
+
+<div class="quick-number stat-avg">
+{{ average_sale|default(0)|d2 }}
+</div>
+
+</div>
+
+</div>

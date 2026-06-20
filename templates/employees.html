@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}
+إدارة الموظفين
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+👥 إدارة الموظفين
+</h2>
+
+{% if error %}
+<div style="
+    background:#b71c1c;
+    color:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if success %}
+<div style="
+    background:#2e7d32;
+    color:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+">
+    {{ success }}
+</div>
+{% endif %}
+
+<form
+    method="POST"
+    action="/employees/add"
+    style="
+        background:#1f1f1f;
+        padding:20px;
+        border-radius:12px;
+        margin-bottom:25px;
+    "
+>
+
+<h3 style="margin-top:0;margin-bottom:15px;">
+➕ إضافة موظف جديد
+</h3>
+
+<input
+    type="text"
+    name="username"
+    placeholder="اسم المستخدم"
+    required
+    autocomplete="off"
+    style="
+        width:100%;
+        padding:15px;
+        margin-bottom:10px;
+        border-radius:12px;
+        border:none;
+        box-sizing:border-box;
+    "
+>
+
+<input
+    type="password"
+    name="password"
+    placeholder="كلمة المرور (6 أحرف على الأقل)"
+    required
+    autocomplete="new-password"
+    style="
+        width:100%;
+        padding:15px;
+        margin-bottom:10px;
+        border-radius:12px;
+        border:none;
+        box-sizing:border-box;
+    "
+>
+
+<select
+    name="role"
+    id="newEmployeeRole"
+    onchange="toggleNewEmployeePages()"
+    style="
+        width:100%;
+        padding:15px;
+        margin-bottom:15px;
+        border-radius:12px;
+        border:none;
+        box-sizing:border-box;
+    "
+>
+    <option value="employee">موظف</option>
+    <option value="admin">مدير</option>
+</select>
+
+<div
+    id="newEmployeePages"
+    style="margin-bottom:15px;"
+>
+
+<p style="margin:0 0 10px;color:#aaa;">
+الصفحات المتاحة للموظف:
+</p>
+
+{% for key, page in app_pages.items() %}
+
+<label class="permission-option">
+
+<input
+    type="checkbox"
+    name="pages"
+    value="{{ key }}"
+    {% if key in default_pages %}checked{% endif %}
+>
+
+<span>
+{{ page.icon }}
+{{ page.label }}
+</span>
+
+</label>
+
+{% endfor %}
+
+</div>
+
+<button
+    type="submit"
+    style="
+        width:100%;
+        padding:15px;
+        border:none;
+        border-radius:12px;
+        font-size:18px;
+        cursor:pointer;
+        background:#4CAF50;
+        color:white;
+    "
+>
+إضافة موظف
+</button>
+
+</form>
+
+<hr style="margin:25px 0;">
+
+<h3 style="margin-bottom:15px;">
+📋 قائمة الموظفين ({{ users|length }})
+</h3>
+
+{% for user in users %}
+
+{% if user.role == "admin" %}
+
+<div class="big-card" style="opacity:0.85;">
+
+    <div class="big-card-icon">
+        👑
+    </div>
+
+    <div class="big-card-title">
+        {{ user.username }}
+
+        <br>
+
+        <span style="color:#aaa;font-size:14px;">
+            مدير — صلاحية كاملة
+        </span>
+    </div>
+
+</div>
+
+{% else %}
+
+<a
+    href="/employees/{{ user.id }}"
+    style="text-decoration:none;color:inherit;"
+>
+
+<div class="big-card" style="cursor:pointer;">
+
+    <div class="big-card-icon">
+        👤
+    </div>
+
+    <div class="big-card-title">
+        {{ user.username }}
+
+        <br>
+
+        <span style="color:#aaa;font-size:14px;">
+            موظف
+        </span>
+
+        <br><br>
+
+        <span style="color:#4CAF50;font-weight:bold;">
+        ⚙️ إدارة الحساب والصلاحيات
+        </span>
+    </div>
+
+</div>
+
+</a>
+
+{% endif %}
+
+<br>
+
+{% else %}
+
+<p style="color:#aaa;">
+لا يوجد موظفون بعد.
+</p>
+
+{% endfor %}
+
+<script>
+
+function toggleNewEmployeePages(){
+
+    const role = document.getElementById(
+        "newEmployeeRole"
+    ).value;
+
+    const pagesBox = document.getElementById(
+        "newEmployeePages"
+    );
+
+    pagesBox.style.display =
+        role === "employee"
+            ? "block"
+            : "none";
+}
+
+toggleNewEmployeePages();
+
+</script>
+
+{% endblock %}

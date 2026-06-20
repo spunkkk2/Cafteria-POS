@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}
+سجل المنتج
+{% endblock %}
+
+{% block content %}
+<style>
+
+.timeline-day{
+
+margin-top:25px;
+margin-bottom:10px;
+
+padding:10px 15px;
+
+border-radius:12px;
+
+background:#2a2a2a;
+
+font-weight:bold;
+
+text-align:center;
+
+font-size:15px;
+
+}
+
+.timeline{
+display:flex;
+flex-direction:column;
+gap:16px;
+}
+
+.timeline-item{
+display:flex;
+gap:15px;
+align-items:flex-start;
+}
+
+.timeline-icon{
+width:60px;
+height:60px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:28px;
+background:#2b2b2b;
+flex-shrink:0;
+}
+
+.timeline-content{
+flex:1;
+background:#1f1f1f;
+border:1px solid #333;
+border-radius:18px;
+padding:15px;
+}
+
+.timeline-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px;
+}
+
+.timeline-date{
+font-size:12px;
+opacity:.7;
+}
+
+.timeline-middle{
+font-size:26px;
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.change-positive{
+color:#4caf50;
+}
+
+.change-negative{
+color:#f44336;
+}
+
+.timeline-bottom{
+opacity:.9;
+}
+
+</style>
+<div class="review-wrap">
+
+<div class="review-header">
+
+<div class="review-title">
+
+{{ product.category.icon }}
+{{ product.name }}
+
+</div>
+
+<div class="review-subtitle">
+
+جميع الحركات المسجلة
+
+</div>
+
+</div>
+
+<div class="timeline">
+
+{% set ns = namespace(last_date=None) %}
+
+{% for item in history %}
+
+{% set current_date =
+item.date.strftime('%Y-%m-%d')
+%}
+
+{% if current_date != ns.last_date %}
+
+<div class="timeline-day">
+
+📅
+{{ item.date.strftime('%d/%m/%Y') }}
+
+</div>
+
+{% set ns.last_date =
+current_date
+%}
+
+{% endif %}
+
+<div class="timeline-item">
+
+    <div class="timeline-icon">
+
+        {{ item.icon }}
+
+    </div>
+
+    <div class="timeline-content">
+
+        <div class="timeline-top">
+
+            <strong>
+
+                {{ item.title }}
+
+            </strong>
+
+            <span class="timeline-date">
+
+                {{ item.date|jordan_time }}
+
+            </span>
+
+        </div>
+
+        <div class="timeline-middle">
+
+
+{% if item.title == "تعديل مخزون" %}
+
+<div>
+
+{{ item.old|d2 }}
+→
+{{ item.final|d2 }}
+
+</div>
+
+<div style="font-size:18px;">
+
+{% if item.change > 0 %}
+(+{{ item.change|d2 }})
+{% else %}
+({{ item.change|d2 }})
+{% endif %}
+
+</div>
+
+{% else %}
+
+{% if item.change > 0 %}
+
+<span class="change-positive">
+
++{{ item.change|d2 }}
+
+</span>
+
+{% else %}
+
+<span class="change-negative">
+
+{{ item.change|d2 }}
+
+</span>
+
+{% endif %}
+
+{% endif %}
+
+</div>
+
+<div class="timeline-bottom">
+
+📦 الإجمالي بعد الحركة:
+
+<strong>
+
+{{ item.running_total|d2 }}
+
+</strong>
+
+</div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% if not history %}
+
+<div class="review-card">
+
+لا يوجد سجل لهذا المنتج
+
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

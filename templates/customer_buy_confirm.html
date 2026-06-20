@@ -1,0 +1,675 @@
+{% extends "base.html" %}
+
+{% block title %}
+بيع من الرصيد - {{ product.name }}
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.buy-page{
+    max-width:480px;
+    margin:0 auto;
+    padding-bottom:20px;
+}
+
+.buy-back{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:#bbb;
+    text-decoration:none;
+    font-size:15px;
+    margin-bottom:18px;
+    padding:8px 0;
+}
+
+.buy-back:active{
+    color:white;
+}
+
+.buy-header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.buy-header-icon{
+    font-size:42px;
+    margin-bottom:8px;
+}
+
+.buy-header-title{
+    font-size:14px;
+    color:#999;
+    margin-bottom:4px;
+}
+
+.buy-header-name{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.buy-balance-pill{
+    display:inline-block;
+    margin-top:12px;
+    padding:10px 18px;
+    border-radius:999px;
+    font-size:16px;
+    font-weight:bold;
+    background:#1f1f1f;
+    border:1px solid #333;
+}
+
+.buy-balance-pill.positive{
+    color:#4CAF50;
+    border-color:#2e7d32;
+    background:rgba(76,175,80,.12);
+}
+
+.buy-balance-pill.negative{
+    color:#ff6b6b;
+    border-color:#c62828;
+    background:rgba(198,40,40,.12);
+}
+
+.buy-card{
+    background:#1f1f1f;
+    border:1px solid #2f2f2f;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:16px;
+}
+
+.buy-product-card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+
+.buy-product-icon{
+    width:64px;
+    height:64px;
+    border-radius:18px;
+    background:#252525;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:32px;
+    flex-shrink:0;
+}
+
+.buy-product-info{
+    flex:1;
+    min-width:0;
+}
+
+.buy-product-name{
+    font-size:20px;
+    font-weight:bold;
+    margin-bottom:6px;
+    word-break:break-word;
+}
+
+.buy-product-price{
+    color:#aaa;
+    font-size:15px;
+}
+
+.buy-section-label{
+    font-size:14px;
+    color:#999;
+    margin-bottom:14px;
+    text-align:center;
+}
+
+.buy-price-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.buy-step-btn{
+    width:56px;
+    height:56px;
+    border-radius:16px;
+    border:1px solid #333;
+    background:#252525;
+    color:white;
+    font-size:28px;
+    cursor:pointer;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.buy-step-btn:active{
+    background:#333;
+    transform:scale(.96);
+}
+
+.buy-price-input{
+    flex:1;
+    min-width:0;
+    padding:16px 12px;
+    border-radius:16px;
+    border:2px solid #333;
+    background:#121212;
+    color:white;
+    font-size:28px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.buy-price-input:focus{
+    outline:none;
+    border-color:#1976D2;
+}
+
+.buy-preview{
+    text-align:center;
+    padding:18px;
+}
+
+.buy-preview-label{
+    font-size:14px;
+    color:#999;
+    margin-bottom:8px;
+}
+
+.buy-preview-value{
+    font-size:32px;
+    font-weight:bold;
+}
+
+.buy-preview-value.positive{
+    color:#4CAF50;
+}
+
+.buy-preview-value.negative{
+    color:#ff6b6b;
+}
+
+.buy-preview-warning{
+    margin-top:10px;
+    font-size:13px;
+    color:#ffb74d;
+    display:none;
+}
+
+.buy-submit-btn{
+    width:100%;
+    padding:18px;
+    border-radius:18px;
+    border:none;
+    background:linear-gradient(135deg,#1976D2,#1565c0);
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:8px;
+    box-shadow:0 4px 20px rgba(25,118,210,.35);
+    -webkit-tap-highlight-color:transparent;
+}
+
+.buy-submit-btn:active{
+    transform:scale(.98);
+}
+
+#confirmModal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.85);
+    z-index:99999;
+}
+
+.buy-modal-sheet{
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    background:#1f1f1f;
+    border-radius:24px 24px 0 0;
+    padding:24px 20px 30px;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
+    max-height:90vh;
+    overflow-y:auto;
+    animation:buySlideUp .25s ease;
+}
+
+@keyframes buySlideUp{
+    from{ transform:translateY(100%); }
+    to{ transform:translateY(0); }
+}
+
+.buy-modal-handle{
+    width:40px;
+    height:4px;
+    background:#444;
+    border-radius:4px;
+    margin:0 auto 20px;
+}
+
+.buy-modal-title{
+    font-size:20px;
+    font-weight:bold;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.buy-modal-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px 0;
+    border-bottom:1px solid #2a2a2a;
+    font-size:15px;
+}
+
+.buy-modal-row:last-of-type{
+    border-bottom:none;
+}
+
+.buy-modal-row span:first-child{
+    color:#999;
+    flex-shrink:0;
+}
+
+.buy-modal-row span:last-child{
+    font-weight:bold;
+    text-align:left;
+    word-break:break-word;
+}
+
+.buy-modal-row.highlight span:last-child{
+    color:#ff6b6b;
+    font-size:18px;
+}
+
+.buy-modal-actions{
+    display:flex;
+    gap:12px;
+    margin-top:24px;
+}
+
+.buy-modal-actions button{
+    flex:1;
+    padding:16px;
+    border-radius:14px;
+    border:none;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.buy-modal-cancel{
+    background:#333;
+    color:white;
+}
+
+.buy-modal-confirm{
+    background:#1976D2;
+    color:white;
+}
+
+@media(min-width:520px){
+
+    #confirmModal{
+        display:none;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+    }
+
+    #confirmModal[style*="block"]{
+        display:flex !important;
+    }
+
+    .buy-modal-sheet{
+        position:relative;
+        bottom:auto;
+        left:auto;
+        right:auto;
+        width:100%;
+        max-width:420px;
+        border-radius:24px;
+        padding-bottom:24px;
+        animation:buyFadeIn .2s ease;
+    }
+
+    @keyframes buyFadeIn{
+        from{ opacity:0; transform:scale(.95); }
+        to{ opacity:1; transform:scale(1); }
+    }
+
+    .buy-modal-handle{
+        display:none;
+    }
+}
+
+</style>
+
+<div class="buy-page">
+
+<a
+href="javascript:history.back()"
+class="buy-back"
+>
+
+← رجوع
+
+</a>
+
+<div class="buy-header">
+
+<div class="buy-header-icon">💳</div>
+
+<div class="buy-header-title">بيع من الرصيد</div>
+
+<div class="buy-header-name">{{ customer.name }}</div>
+
+<div
+class="buy-balance-pill {% if customer.balance >= 0 %}positive{% else %}negative{% endif %}"
+id="currentBalancePill"
+>
+
+الرصيد: {{ customer.balance|d2 }} د.أ
+
+</div>
+
+</div>
+
+<div class="buy-card buy-product-card">
+
+<div class="buy-product-icon">🛍️</div>
+
+<div class="buy-product-info">
+
+<div class="buy-product-name">{{ product.name }}</div>
+
+<div class="buy-product-price">
+
+السعر الافتراضي: {{ product.sell_price|d2 }} د.أ
+
+</div>
+
+</div>
+
+</div>
+
+<form
+id="saleForm"
+method="POST"
+action="/customer/{{ customer.id }}/buy/{{ product.id }}"
+>
+
+<div class="buy-card">
+
+<div class="buy-section-label">سعر البيع</div>
+
+<div class="buy-price-row">
+
+<button
+type="button"
+class="buy-step-btn"
+onclick="changePrice(-0.1)"
+aria-label="تقليل السعر"
+>
+−
+</button>
+
+<input
+id="priceInput"
+class="buy-price-input"
+type="number"
+step="0.01"
+min="0"
+name="sell_price"
+value="{{ product.sell_price|d2 }}"
+required
+inputmode="decimal"
+>
+
+<button
+type="button"
+class="buy-step-btn"
+onclick="changePrice(0.1)"
+aria-label="زيادة السعر"
+>
++
+</button>
+
+</div>
+
+</div>
+
+<div class="buy-card buy-preview">
+
+<div class="buy-preview-label">الرصيد بعد البيع</div>
+
+<div
+class="buy-preview-value"
+id="balanceAfterValue"
+>
+
+0 د.أ
+
+</div>
+
+<div
+class="buy-preview-warning"
+id="balanceWarning"
+>
+
+⚠️ الرصيد سيصبح سالباً
+
+</div>
+
+</div>
+
+<button
+type="button"
+id="confirmBtn"
+class="buy-submit-btn"
+onclick="showConfirmModal()"
+>
+
+✅ تأكيد البيع
+
+</button>
+
+</form>
+
+</div>
+
+<div id="confirmModal">
+
+<div class="buy-modal-sheet">
+
+<div class="buy-modal-handle"></div>
+
+<div class="buy-modal-title">تأكيد البيع من الرصيد</div>
+
+<div class="buy-modal-row">
+
+<span>العميل</span>
+
+<span>{{ customer.name }}</span>
+
+</div>
+
+<div class="buy-modal-row">
+
+<span>المنتج</span>
+
+<span>{{ product.name }}</span>
+
+</div>
+
+<div class="buy-modal-row">
+
+<span>سعر البيع</span>
+
+<span id="modalPrice"></span>
+
+</div>
+
+<div class="buy-modal-row">
+
+<span>الرصيد الحالي</span>
+
+<span id="modalCurrentBalance"></span>
+
+</div>
+
+<div class="buy-modal-row highlight">
+
+<span>الرصيد بعد البيع</span>
+
+<span id="modalNewBalance"></span>
+
+</div>
+
+<div class="buy-modal-actions">
+
+<button
+type="button"
+class="buy-modal-cancel"
+onclick="closeConfirmModal()"
+>
+
+إلغاء
+
+</button>
+
+<button
+type="button"
+class="buy-modal-confirm"
+onclick="submitSale()"
+>
+
+تأكيد البيع
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+var customerBalance = {{ customer.balance | default(0) }};
+var saleConfirmed = false;
+
+function updateBalance(){
+
+    var price = parseFloat(
+        document.getElementById("priceInput").value
+    ) || 0;
+
+    var newBalance = customerBalance - price;
+    var valueEl = document.getElementById("balanceAfterValue");
+    var warningEl = document.getElementById("balanceWarning");
+
+    valueEl.textContent = formatDisplayNumber(newBalance) + " د.أ";
+
+    valueEl.classList.remove("positive", "negative");
+    valueEl.classList.add(newBalance >= 0 ? "positive" : "negative");
+
+    warningEl.style.display = newBalance < 0 ? "block" : "none";
+}
+
+function changePrice(amount){
+
+    var input = document.getElementById("priceInput");
+    var value = parseFloat(input.value) || 0;
+
+    value += amount;
+
+    if(value < 0){
+        value = 0;
+    }
+
+    input.value = formatDisplayNumber(value);
+    updateBalance();
+}
+
+function showConfirmModal(){
+
+    var price = parseFloat(
+        document.getElementById("priceInput").value
+    );
+
+    if(isNaN(price) || price <= 0){
+        alert("يرجى إدخال سعر صحيح");
+        return;
+    }
+
+    var newBalance = customerBalance - price;
+
+    document.getElementById("modalPrice").innerText =
+        formatDisplayNumber(price) + " د.أ";
+
+    document.getElementById("modalCurrentBalance").innerText =
+        formatDisplayNumber(customerBalance) + " د.أ";
+
+    document.getElementById("modalNewBalance").innerText =
+        formatDisplayNumber(newBalance) + " د.أ";
+
+    document.getElementById("confirmModal").style.display = "block";
+    document.body.style.overflow = "hidden";
+}
+
+function closeConfirmModal(){
+
+    document.getElementById("confirmModal").style.display = "none";
+    document.body.style.overflow = "";
+}
+
+function submitSale(){
+
+    saleConfirmed = true;
+    document.getElementById("saleForm").submit();
+}
+
+document.getElementById("priceInput").addEventListener("input", updateBalance);
+
+document.getElementById("saleForm").addEventListener("submit", function(e){
+
+    if(!saleConfirmed){
+        e.preventDefault();
+        showConfirmModal();
+    }
+});
+
+document.getElementById("confirmModal").addEventListener("click", function(e){
+
+    if(e.target === this){
+        closeConfirmModal();
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    var modal = document.getElementById("confirmModal");
+
+    if(modal && modal.parentElement !== document.body){
+        document.body.appendChild(modal);
+    }
+
+    updateBalance();
+});
+
+</script>
+
+{% endblock %}

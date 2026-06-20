@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}
+إضافة رصيد
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+{{ customer.name }}
+
+</h2>
+
+<br>
+
+<form method="POST">
+
+<input
+type="number"
+step="0.01"
+name="amount"
+required
+placeholder="المبلغ"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+margin-bottom:10px;
+">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+إضافة الرصيد
+
+</button>
+
+</form>
+
+{% endblock %}

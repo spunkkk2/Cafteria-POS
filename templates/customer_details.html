@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ customer.name }}
+{% endblock %}
+
+{% block content %}
+
+<div class="quick-stats">
+
+    <h2>
+        {{ customer.name }}
+    </h2>
+
+    <br>
+
+    <div>
+        الرصيد الحالي
+    </div>
+
+    <div
+class="quick-number {% if customer.balance >= 0 %}positive-balance{% else %}negative-balance{% endif %}"
+>
+
+{{ customer.balance|d2 }}
+
+د.أ
+
+
+
+<div class="card-grid">
+
+<a
+href="/customer/{{ customer.id }}/add-balance"
+class="big-card">
+
+<div class="big-card-icon">
+💰
+</div>
+
+<div class="big-card-title">
+إضافة رصيد
+</div>
+
+</a>
+
+<a
+href="/customer/{{ customer.id }}/sale"
+class="big-card">
+
+<div class="big-card-icon">
+🛒
+</div>
+
+<div class="big-card-title">
+بيع من الرصيد
+</div>
+
+</a>
+<a
+href="/customer/{{ customer.id }}/edit-balance"
+class="big-card">
+
+<div class="big-card-icon">
+✏️
+</div>
+
+<div class="big-card-title">
+تعديل الرصيد
+</div>
+
+</a>
+<a
+href="/customer/{{ customer.id }}/history"
+class="big-card">
+
+<div class="big-card-icon">
+📜
+</div>
+
+<div class="big-card-title">
+السجل
+</div>
+
+</a>
+
+</div>
+
+{% endblock %}

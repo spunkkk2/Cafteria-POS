@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %}
+سجل الحساب
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.logs-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.logs-btn{
+    background:#1f1f1f;
+    color:white;
+    border:1px solid #2f2f2f;
+    border-radius:10px;
+    padding:10px 14px;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.logs-btn:hover{
+    background:#2a2a2a;
+}
+
+.logs-btn.active{
+    background:#1976D2;
+    border-color:#1976D2;
+}
+
+.logs-filter{
+    background:#1f1f1f;
+    border:1px solid #2f2f2f;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.logs-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+}
+
+.logs-row input,
+.logs-row select{
+    flex:1;
+    min-width:150px;
+    background:#121212;
+    color:white;
+    border:1px solid #333;
+    border-radius:10px;
+    padding:12px;
+}
+
+@media(max-width:768px){
+
+    .logs-row{
+        flex-direction:column;
+    }
+
+    .logs-row input,
+    .logs-row select{
+        width:100%;
+    }
+
+}
+
+</style>
+
+<div class="quick-stats">
+
+    <h2>
+        {{ customer.name }}
+    </h2>
+
+    <br>
+
+    <div>
+        الرصيد الحالي
+    </div>
+
+    <div
+    class="quick-number {% if customer.balance >= 0 %}positive-balance{% else %}negative-balance{% endif %}">
+        {{ customer.balance|d2 }}
+        د.أ
+    </div>
+
+</div>
+
+<br>
+
+<div class="logs-toolbar">
+
+<a
+href="?filter=today"
+class="logs-btn{% if filter_type == 'today' %} active{% endif %}"
+>
+
+اليوم
+
+</a>
+
+<a
+href="?filter=week"
+class="logs-btn{% if filter_type == 'week' %} active{% endif %}"
+>
+
+الأسبوع
+
+</a>
+
+<a
+href="?filter=month"
+class="logs-btn{% if filter_type == 'month' %} active{% endif %}"
+>
+
+الشهر
+
+</a>
+
+<a
+href="?filter=all"
+class="logs-btn{% if filter_type == 'all' %} active{% endif %}"
+>
+
+الكل
+
+</a>
+
+<a
+href="/customer/{{ customer.id }}/history"
+class="logs-btn"
+>
+
+🔄 إعادة تعيين
+
+</a>
+
+</div>
+
+<form method="GET">
+
+<div class="logs-filter">
+
+<div class="logs-row">
+
+<input
+type="date"
+name="from_date"
+value="{{ from_date }}"
+>
+
+<input
+type="date"
+name="to_date"
+value="{{ to_date }}"
+>
+
+<button
+type="submit"
+class="logs-btn"
+>
+
+بحث
+
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+<br>
+
+<div class="card-grid">
+
+<div class="big-card">
+
+<div class="big-card-title">
+الإيداعات
+</div>
+
+<br>
+
+<div class="positive-balance">
+
+{{ deposits_total|d2 }}
+
+د.أ
+
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+المشتريات
+</div>
+
+<br>
+
+<div class="negative-balance">
+
+{{ purchases_total|d2 }}
+
+د.أ
+
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div class="big-card-title">
+صافي التغيير
+</div>
+
+<br>
+
+<div>
+
+{{ net_change|d2 }}
+
+د.أ
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+{% if transactions %}
+
+
+
+{% for transaction in transactions %}
+
+{% if transaction.show_date %}
+
+<div
+style="
+margin:25px 0;
+text-align:center;
+color:#aaa;
+font-weight:bold;
+">
+
+────────────
+
+<br>
+
+📅
+{{ transaction.created_at.strftime('%Y-%m-%d') }}
+
+<br>
+
+────────────
+
+</div>
+
+{% endif %}
+
+
+
+
+<div
+class="big-card"
+style="
+padding:15px;
+min-height:120px;
+align-items:stretch;
+">
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+width:100%;
+">
+
+<div>
+
+{% if transaction.amount > 0 %}
+
+<div
+style="
+color:#4CAF50;
+font-size:24px;
+font-weight:bold;
+">
+
++{{ transaction.amount|d2 }}
+
+</div>
+
+{% elif transaction.amount < 0 %}
+
+<div
+style="
+color:#ff6b6b;
+font-size:24px;
+font-weight:bold;
+">
+
+{{ transaction.amount|d2 }}
+
+</div>
+
+{% else %}
+
+<div
+style="
+color:#4da3ff;
+font-size:24px;
+font-weight:bold;
+">
+
+0
+
+</div>
+
+{% endif %}
+
+</div>
+
+<div
+style="
+text-align:left;
+">
+
+<div
+style="
+font-size:22px;
+font-weight:bold;
+">
+
+{{ transaction.balance_after|d2 }}
+
+</div>
+
+<div
+style="
+font-size:12px;
+color:#999;
+">
+
+الرصيد بعد العملية
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<div>
+
+{{ transaction.description }}
+
+</div>
+
+<br>
+
+<div
+style="
+color:#999;
+font-size:12px;
+">
+
+{{ transaction.created_at | jordan_time }}
+
+</div>
+
+</div>
+
+<br>
+
+{% endfor %}
+
+{% else %}
+
+<div class="big-card">
+
+لا يوجد حركات
+
+</div>
+
+{% endif %}
+
+{% endblock %}

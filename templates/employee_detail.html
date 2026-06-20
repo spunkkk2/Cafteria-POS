@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}
+إدارة {{ user.username }}
+{% endblock %}
+
+{% block content %}
+
+<a
+    href="/employees"
+    style="
+        color:#4CAF50;
+        text-decoration:none;
+        font-weight:bold;
+    "
+>
+← العودة لقائمة الموظفين
+</a>
+
+<h2 style="margin:20px 0;">
+{% if user.role == "admin" %}
+👑
+{% else %}
+👤
+{% endif %}
+{{ user.username }}
+</h2>
+
+{% if error %}
+<div style="
+    background:#b71c1c;
+    color:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if success %}
+<div style="
+    background:#2e7d32;
+    color:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+">
+    {{ success }}
+</div>
+{% endif %}
+
+<form
+    method="POST"
+    style="
+        background:#1f1f1f;
+        padding:20px;
+        border-radius:12px;
+        margin-bottom:20px;
+    "
+>
+
+<input type="hidden" name="action" value="update">
+
+<h3 style="margin-top:0;">
+🔐 بيانات الحساب
+</h3>
+
+<label style="display:block;margin-bottom:6px;color:#aaa;">
+اسم المستخدم
+</label>
+
+<input
+    type="text"
+    name="username"
+    value="{{ user.username }}"
+    required
+    autocomplete="off"
+    style="
+        width:100%;
+        padding:15px;
+        margin-bottom:15px;
+        border-radius:12px;
+        border:none;
+        box-sizing:border-box;
+    "
+>
+
+<label style="display:block;margin-bottom:6px;color:#aaa;">
+كلمة المرور الجديدة (اتركها فارغة للإبقاء على الحالية)
+</label>
+
+<input
+    type="password"
+    name="password"
+    placeholder="كلمة مرور جديدة"
+    autocomplete="new-password"
+    style="
+        width:100%;
+        padding:15px;
+        margin-bottom:15px;
+        border-radius:12px;
+        border:none;
+        box-sizing:border-box;
+    "
+>
+
+<label style="display:block;margin-bottom:6px;color:#aaa;">
+الدور
+</label>
+
+<select
+    name="role"
+    id="employeeRole"
+    onchange="toggleEmployeePages()"
+    style="
+        width:100%;
+        padding:15px;
+        margin-bottom:15px;
+        border-radius:12px;
+        border:none;
+        box-sizing:border-box;
+    "
+>
+    <option
+        value="employee"
+        {% if user.role == "employee" %}selected{% endif %}
+    >
+        موظف
+    </option>
+    <option
+        value="admin"
+        {% if user.role == "admin" %}selected{% endif %}
+    >
+        مدير
+    </option>
+</select>
+
+<div
+    id="employeePages"
+    style="margin-bottom:20px;"
+>
+
+<h3>
+📄 الصفحات المتاحة
+</h3>
+
+<p style="color:#aaa;margin-bottom:12px;">
+حدد الصفحات التي يمكن للموظف رؤيتها والوصول إليها:
+</p>
+
+{% for key, page in app_pages.items() %}
+
+<label class="permission-option">
+
+<input
+    type="checkbox"
+    name="pages"
+    value="{{ key }}"
+    {% if key in allowed_pages %}checked{% endif %}
+>
+
+<span>
+{{ page.icon }}
+{{ page.label }}
+</span>
+
+</label>
+
+{% endfor %}
+
+</div>
+
+<button
+    type="submit"
+    style="
+        width:100%;
+        padding:15px;
+        border:none;
+        border-radius:12px;
+        font-size:18px;
+        cursor:pointer;
+        background:#4CAF50;
+        color:white;
+    "
+>
+💾 حفظ التعديلات
+</button>
+
+</form>
+
+{% if user.id != session.user_id %}
+
+<form
+    method="POST"
+    onsubmit="return confirm('هل أنت متأكد من حذف هذا الموظف؟')"
+    style="
+        background:#1f1f1f;
+        padding:20px;
+        border-radius:12px;
+    "
+>
+
+<input type="hidden" name="action" value="delete">
+
+<h3 style="margin-top:0;color:#ff6b6b;">
+🗑️ حذف الموظف
+</h3>
+
+<p style="color:#aaa;">
+سيتم إيقاف حساب الموظف وإخفاؤه من القائمة. المبيعات والسجلات السابقة ستبقى باسمه كما هي.
+</p>
+
+<button
+    type="submit"
+    style="
+        width:100%;
+        padding:15px;
+        border:none;
+        border-radius:12px;
+        font-size:16px;
+        cursor:pointer;
+        background:#b71c1c;
+        color:white;
+        margin-top:10px;
+    "
+>
+حذف الموظف
+</button>
+
+</form>
+
+{% endif %}
+
+<script>
+
+function toggleEmployeePages(){
+
+    const role = document.getElementById(
+        "employeeRole"
+    ).value;
+
+    const pagesBox = document.getElementById(
+        "employeePages"
+    );
+
+    pagesBox.style.display =
+        role === "employee"
+            ? "block"
+            : "none";
+}
+
+toggleEmployeePages();
+
+</script>
+
+{% endblock %}

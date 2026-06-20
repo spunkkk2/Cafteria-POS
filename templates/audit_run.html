@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}
+جرد مبيعات اليوم
+{% endblock %}
+
+{% block content %}
+
+<script>
+
+window.addEventListener(
+
+'beforeunload',
+
+function(){
+
+    navigator.sendBeacon(
+        '/audit/abandon'
+    );
+
+}
+
+);
+
+</script>
+
+<style>
+
+.audit-wrap{
+max-width:700px;
+margin:auto;
+}
+
+.audit-progress{
+margin-bottom:15px;
+}
+
+.audit-progress-text{
+margin-bottom:10px;
+font-weight:bold;
+}
+
+.audit-bar{
+height:12px;
+background:#222;
+border-radius:20px;
+overflow:hidden;
+}
+
+.audit-fill{
+height:100%;
+background:#22c55e;
+}
+
+.audit-card{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:22px;
+padding:30px;
+text-align:center;
+}
+
+.audit-icon{
+font-size:60px;
+margin-bottom:15px;
+}
+
+.audit-name{
+font-size:30px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+.audit-count{
+font-size:22px;
+color:#aaa;
+margin-bottom:30px;
+}
+
+.audit-buttons{
+display:flex;
+gap:10px;
+margin-top:20px;
+}
+
+.audit-btn{
+flex:1;
+padding:15px;
+border:none;
+border-radius:12px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.btn-no{
+background:#c62828;
+color:white;
+}
+
+.btn-undo{
+background:#555;
+color:white;
+}
+
+.btn-yes{
+background:#2e7d32;
+color:white;
+}
+
+</style>
+
+<div class="audit-wrap">
+
+<div class="audit-progress">
+
+<div class="audit-progress-text">
+
+العنصر {{ current_index + 1 }}
+من
+{{ total_items }}
+
+</div>
+
+<div class="audit-bar">
+
+<div
+class="audit-fill"
+style="width:{{ progress }}%;"
+>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="audit-card">
+
+<div class="audit-icon">
+
+{{ icon }}
+
+</div>
+
+<div class="audit-name">
+
+{{ title }}
+
+</div>
+
+<div class="audit-count">
+
+{{ label }}
+
+<br><br>
+
+{{ value }}
+
+</div>
+
+<div class="audit-buttons">
+
+<a
+href="/audit/today/{{ current_index }}/no"
+class="audit-btn btn-no"
+style="text-decoration:none;"
+>
+
+❌ لا
+
+</a>
+
+{% if current_index > 0 %}
+
+<a
+href="/audit/today/back/{{ current_index }}"
+class="audit-btn btn-undo"
+style="text-decoration:none;"
+>
+
+↩ تراجع
+
+</a>
+
+{% else %}
+
+<button
+class="audit-btn btn-undo"
+disabled
+>
+
+↩ تراجع
+
+</button>
+
+{% endif %}
+
+<a
+href="/audit/today/{{ current_index }}/yes"
+class="audit-btn btn-yes"
+style="text-decoration:none;"
+>
+
+✅ نعم
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

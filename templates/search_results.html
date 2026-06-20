@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}
+البحث
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+نتائج البحث
+
+</h2>
+
+<br>
+
+{% if products %}
+
+<div class="card-grid">
+
+{% for product in products %}
+
+<a
+href="/sale-confirm/{{ product.id }}"
+class="big-card">
+
+<button
+type="submit"
+class="big-card"
+onclick="return confirm('تأكيد عملية البيع؟')"
+style="
+width:100%;
+color:white;
+">
+
+<div class="big-card-title">
+
+{{ product.name }}
+
+</div>
+
+<br>
+
+<div>
+
+{{ product.sell_price|d2 }}
+د.أ
+
+</div>
+
+</button>
+
+</a>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="big-card">
+
+لا توجد نتائج
+
+</div>
+
+{% endif %}
+
+{% endblock %}

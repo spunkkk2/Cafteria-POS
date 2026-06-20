@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}
+التالف
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.logs-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.logs-btn{
+    background:#1f1f1f;
+    color:white;
+    border:1px solid #2f2f2f;
+    border-radius:10px;
+    padding:10px 14px;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.logs-btn:hover{
+    background:#2a2a2a;
+}
+
+.logs-filter{
+    background:#1f1f1f;
+    border:1px solid #2f2f2f;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.logs-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+}
+
+.logs-row input,
+.logs-row select{
+    flex:1;
+    min-width:150px;
+    background:#121212;
+    color:white;
+    border:1px solid #333;
+    border-radius:10px;
+    padding:12px;
+}
+
+.damaged-form input,
+.damaged-form select{
+    width:100%;
+    padding:15px;
+    margin-bottom:10px;
+    border-radius:12px;
+    background:#121212;
+    color:white;
+    border:1px solid #333;
+}
+
+.damaged-date{
+    color:#aaa;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+</style>
+
+<h2 style="margin-bottom:20px;">
+🗑️ التالف
+</h2>
+
+<form
+method="POST"
+action="/damaged/add"
+class="damaged-form">
+
+<select
+id="categorySelect">
+
+<option value="">
+اختر التصنيف
+</option>
+
+{% for category in categories %}
+
+<option value="{{ category.id }}">
+{{ category.name }}
+</option>
+
+{% endfor %}
+
+</select>
+
+<select
+id="productSelect"
+name="product_id"
+required>
+
+<option value="">
+اختر المنتج
+</option>
+
+{% for product in products %}
+
+<option
+value="{{ product.id }}"
+data-category="{{ product.category_id }}">
+
+{{ product.name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<input
+type="number"
+name="quantity"
+placeholder="الكمية"
+required
+min="1">
+
+<input
+type="date"
+name="damaged_date"
+required
+value="{{ today }}">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+تسجيل التالف
+
+</button>
+
+</form>
+
+<hr style="margin:20px 0;">
+
+<div class="logs-toolbar">
+
+<a
+href="/damaged?period=today"
+class="logs-btn"
+>
+
+اليوم
+
+</a>
+
+<a
+href="/damaged?period=yesterday"
+class="logs-btn"
+>
+
+أمس
+
+</a>
+
+<a
+href="/damaged?period=week"
+class="logs-btn"
+>
+
+الأسبوع
+
+</a>
+
+<a
+href="/damaged?period=month"
+class="logs-btn"
+>
+
+الشهر
+
+</a>
+
+<a
+href="/damaged"
+class="logs-btn"
+>
+
+الكل
+
+</a>
+
+</div>
+
+<form method="GET" class="logs-filter">
+
+<div class="logs-row">
+
+<input
+type="date"
+name="from_date"
+value="{{ from_date }}"
+>
+
+<input
+type="date"
+name="to_date"
+value="{{ to_date }}"
+>
+
+<button
+type="submit"
+class="logs-btn"
+>
+
+بحث
+
+</button>
+
+</div>
+
+</form>
+
+<br>
+
+{% if damaged_items %}
+
+<div class="card-grid">
+
+{% for item in damaged_items %}
+
+<div class="big-card">
+
+<div class="big-card-title">
+
+{{ item.product.name }}
+
+</div>
+
+<div class="damaged-date">
+
+📅
+{% if item.damaged_date %}
+{{ item.damaged_date.strftime('%Y-%m-%d') }}
+{% else %}
+{{ item.created_at.strftime('%Y-%m-%d') }}
+{% endif %}
+
+</div>
+
+<br>
+
+<div>
+
+الكمية:
+{{ item.quantity }}
+
+</div>
+
+<br>
+
+<div>
+
+الخسارة:
+{{ (item.quantity * item.cost_price)|d2 }}
+
+د.أ
+<br>
+
+<a
+href="/damaged/edit/{{ item.id }}"
+style="
+color:#4CAF50;
+font-weight:bold;
+text-decoration:none;
+">
+
+✏️ تعديل
+
+</a>
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="big-card">
+
+لا يوجد تالف
+
+</div>
+
+{% endif %}
+<script>
+
+const categorySelect =
+document.getElementById(
+    "categorySelect"
+)
+
+const productSelect =
+document.getElementById(
+    "productSelect"
+)
+
+categorySelect.addEventListener(
+    "change",
+    function(){
+
+        const categoryId =
+        this.value
+
+        for(
+            let option
+            of productSelect.options
+        ){
+
+            if(
+                option.value === ""
+            ){
+                option.hidden = false
+                continue
+            }
+
+            option.hidden =
+            option.dataset.category
+            !== categoryId
+        }
+
+        productSelect.value = ""
+    }
+)
+
+</script>
+{% endblock %}

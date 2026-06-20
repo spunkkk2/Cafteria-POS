@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}
+التصنيفات
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+إدارة التصنيفات
+</h2>
+
+<form method="POST" action="/categories/add">
+
+    <input
+        type="text"
+        name="icon"
+        placeholder="🥤"
+        required
+        style="
+            width:100%;
+            padding:15px;
+            margin-bottom:10px;
+            border-radius:12px;
+            border:none;
+        "
+    >
+
+    <input
+        type="text"
+        name="name"
+        placeholder="اسم التصنيف"
+        required
+        style="
+            width:100%;
+            padding:15px;
+            margin-bottom:10px;
+            border-radius:12px;
+            border:none;
+        "
+    >
+
+    <button
+        type="submit"
+        style="
+            width:100%;
+            padding:15px;
+            border:none;
+            border-radius:12px;
+            font-size:18px;
+            cursor:pointer;
+        "
+    >
+        إضافة تصنيف
+    </button>
+
+</form>
+
+<hr style="margin:25px 0;">
+
+{% for category in categories %}
+
+<div class="big-card">
+
+    <div class="big-card-icon">
+        {{ category.icon }}
+    </div>
+
+    <div class="big-card-title">
+        {{ category.name }}
+        <br><br>
+
+<a
+href="/categories/edit/{{ category.id }}"
+style="
+color:#4CAF50;
+text-decoration:none;
+font-weight:bold;
+">
+
+✏️ تعديل
+
+</a>
+
+<br><br>
+
+<a
+href="/categories/delete/{{ category.id }}"
+onclick="return confirm('حذف التصنيف؟')"
+style="
+color:#ff6b6b;
+text-decoration:none;
+font-weight:bold;
+">
+
+🗑️ حذف
+
+</a>
+    </div>
+
+</div>
+
+<br>
+
+{% endfor %}
+
+{% endblock %}

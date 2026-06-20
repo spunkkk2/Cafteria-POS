@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}
+تعديل التصنيف
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+✏️ تعديل التصنيف
+</h2>
+
+<form method="POST">
+
+<input
+type="text"
+name="icon"
+value="{{ category.icon }}"
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+">
+
+<input
+type="text"
+name="name"
+value="{{ category.name }}"
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:15px;
+border-radius:12px;
+">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+">
+
+حفظ التعديلات
+
+</button>
+
+</form>
+
+{% endblock %}

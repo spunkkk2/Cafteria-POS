@@ -1,0 +1,581 @@
+{% extends "base.html" %}
+
+{% block title %}
+المحاسبة
+{% endblock %}
+
+{% block content %}
+
+{# حساب القيم المشتقة من الأرقام الأساسية — يعمل حتى مع نسخ قديمة من app.py #}
+{% set cogs = total_sales - total_profit %}
+{% set gross_margin = (total_profit / total_sales * 100) if total_sales > 0 else 0 %}
+{% set net_margin = (net_profit / total_sales * 100) if total_sales > 0 else 0 %}
+{% set total_assets = inventory_value + total_customer_debt %}
+{% set total_liabilities = customer_credit_balances %}
+{% set net_position = total_assets - total_liabilities %}
+{% set fixed_costs = total_expenses + damaged_loss %}
+{% if total_sales > 0 and total_profit > 0 and fixed_costs > 0 %}
+{% set break_even_sales = fixed_costs / (total_profit / total_sales) %}
+{% set sales_gap = break_even_sales - total_sales if break_even_sales > total_sales else 0 %}
+{% if net_profit >= 0 %}
+{% set break_even_progress = [100, (total_sales / break_even_sales * 100)]|max|round(1) %}
+{% set break_even_reached = true %}
+{% else %}
+{% set break_even_progress = (total_sales / break_even_sales * 100)|round(1) %}
+{% set break_even_reached = false %}
+{% endif %}
+{% set break_even_available = true %}
+{% elif total_sales > 0 and total_profit > 0 and fixed_costs <= 0 %}
+{% set break_even_sales = 0 %}
+{% set sales_gap = 0 %}
+{% set break_even_progress = 100 %}
+{% set break_even_reached = true %}
+{% set break_even_available = true %}
+{% else %}
+{% set break_even_sales = 0 %}
+{% set sales_gap = 0 %}
+{% set break_even_progress = 0 %}
+{% set break_even_reached = false %}
+{% set break_even_available = false %}
+{% endif %}
+{% if period_label is not defined %}{% set period_label = 'هذا الشهر' %}{% endif %}
+{% if prepaid_count is not defined %}{% set prepaid_count = 0 %}{% endif %}
+{% if alerts is not defined %}{% set alerts = [] %}{% endif %}
+
+<style>
+
+.accounting-header{
+margin-bottom:20px;
+}
+
+.accounting-title{
+font-size:28px;
+font-weight:bold;
+}
+
+.accounting-subtitle{
+color:#999;
+margin-top:6px;
+font-size:14px;
+}
+
+.period-badge{
+display:inline-block;
+margin-top:10px;
+padding:8px 14px;
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:12px;
+font-size:14px;
+color:#ccc;
+}
+
+.toolbar-card{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:18px;
+padding:15px;
+margin-bottom:25px;
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+}
+
+.toolbar-group{
+display:flex;
+flex-direction:column;
+gap:8px;
+flex:1;
+min-width:180px;
+}
+
+.toolbar-group label{
+font-size:13px;
+color:#aaa;
+}
+
+.toolbar-group select,
+.toolbar-group input{
+background:#121212;
+border:1px solid #333;
+color:white;
+padding:12px;
+border-radius:10px;
+width:100%;
+}
+
+.toolbar-btn{
+background:#2d6cdf;
+border:none;
+color:white;
+padding:12px 18px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+align-self:flex-end;
+}
+
+.alert-box{
+background:#2a2218;
+border:1px solid #5c4a17;
+color:#f0c674;
+padding:14px 16px;
+border-radius:14px;
+margin-bottom:20px;
+line-height:1.8;
+font-size:14px;
+}
+
+.section-title{
+font-size:22px;
+font-weight:bold;
+margin:25px 0 15px;
+}
+
+.summary-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:12px;
+margin-bottom:25px;
+}
+
+.summary-card{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:18px;
+padding:18px;
+}
+
+.summary-label{
+font-size:13px;
+color:#aaa;
+margin-bottom:10px;
+}
+
+.summary-value{
+font-size:24px;
+font-weight:bold;
+}
+
+.summary-green{color:#22c55e;}
+.summary-red{color:#ef4444;}
+.summary-blue{color:#3b82f6;}
+
+.break-even-panel{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:18px;
+padding:20px;
+margin-bottom:25px;
+}
+
+.break-percent{
+font-size:28px;
+font-weight:bold;
+margin-bottom:12px;
+}
+
+.progress-track{
+width:100%;
+height:14px;
+background:#121212;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:12px;
+}
+
+.progress-fill{
+height:100%;
+background:#22c55e;
+}
+
+.break-note{
+color:#aaa;
+font-size:14px;
+line-height:1.8;
+}
+
+.statement-panel{
+background:#1f1f1f;
+border:1px solid #2f2f2f;
+border-radius:18px;
+padding:20px;
+margin-bottom:25px;
+}
+
+.statement-group{
+margin-bottom:20px;
+padding:16px;
+border-radius:14px;
+background:#181818;
+}
+
+.revenue-group{border-right:4px solid #22c55e;}
+.expense-group{border-right:4px solid #f59e0b;}
+.position-group{border-right:4px solid #8b5cf6;}
+
+.statement-heading{
+font-size:18px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+.statement-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 0;
+gap:12px;
+}
+
+.statement-total{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding-top:12px;
+margin-top:12px;
+border-top:1px solid #333;
+font-weight:bold;
+font-size:18px;
+}
+
+.statement-sub{
+color:#aaa;
+font-size:13px;
+margin-bottom:12px;
+line-height:1.7;
+}
+
+.help-note{
+margin-top:10px;
+padding:12px;
+border-radius:10px;
+background:#141414;
+color:#9ca3af;
+font-size:13px;
+line-height:1.7;
+}
+
+.net-profit-box{
+margin-top:20px;
+padding:20px;
+border-radius:16px;
+text-align:center;
+}
+
+.net-positive{color:#22c55e;}
+.net-negative{color:#ef4444;}
+
+</style>
+
+<div class="accounting-header">
+
+<div class="accounting-title">📈 المحاسبة</div>
+
+<div class="accounting-subtitle">
+قائمة الدخل والمركز المالي
+</div>
+
+<div class="period-badge">
+{{ period_label }}
+{% if from_date and to_date %}
+— من {{ from_date }} إلى {{ to_date }}
+{% endif %}
+— {{ total_transactions }} عملية بيع
+</div>
+
+</div>
+
+<form method="GET">
+
+<div class="toolbar-card">
+
+<div class="toolbar-group">
+<label>الفترة الزمنية</label>
+<select name="period">
+<option value="month" {% if period == 'month' %}selected{% endif %}>هذا الشهر</option>
+<option value="today" {% if period == 'today' %}selected{% endif %}>اليوم</option>
+<option value="week" {% if period == 'week' %}selected{% endif %}>آخر 7 أيام</option>
+<option value="30days" {% if period == '30days' %}selected{% endif %}>آخر 30 يوم</option>
+<option value="year" {% if period == 'year' %}selected{% endif %}>هذه السنة</option>
+<option value="custom" {% if period == 'custom' %}selected{% endif %}>فترة مخصصة</option>
+</select>
+</div>
+
+<div class="toolbar-group">
+<label>من</label>
+<input type="date" name="from_date" value="{{ from_date }}">
+</div>
+
+<div class="toolbar-group">
+<label>إلى</label>
+<input type="date" name="to_date" value="{{ to_date }}">
+</div>
+
+<button type="submit" class="toolbar-btn">تطبيق</button>
+
+</div>
+
+</form>
+
+{% if cogs == 0 and total_sales > 0 %}
+<div class="alert-box">
+⚠️ تكلفة البضاعة المباعة صفر — تأكد من رفع ملف <strong>app.py</strong> الأحدث وإعادة تشغيل السيرفر، وأن كل منتج له تكلفة في صفحة المنتجات.
+</div>
+{% endif %}
+
+{% if alerts %}
+<div class="alert-box">
+{% for alert in alerts %}
+<div>⚠️ {{ alert }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title">⚡ ملخص الفترة</div>
+
+<div class="summary-grid">
+
+<div class="summary-card">
+<div class="summary-label">الإيرادات</div>
+<div class="summary-value">{{ total_sales|d2 }}</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">تكلفة البضاعة المباعة</div>
+<div class="summary-value summary-red">{{ cogs|d2 }}</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">مجمل الربح</div>
+<div class="summary-value summary-green">{{ total_profit|d2 }}</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">المصروفات التشغيلية</div>
+<div class="summary-value summary-red">{{ total_expenses|d2 }}</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">خسائر التالف</div>
+<div class="summary-value summary-red">{{ damaged_loss|d2 }}</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">صافي الربح</div>
+<div class="summary-value {% if net_profit >= 0 %}summary-green{% else %}summary-red{% endif %}">
+{{ net_profit|d2 }}
+</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">هامش مجمل الربح</div>
+<div class="summary-value summary-blue">{{ gross_margin|d2 }}%</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-label">هامش صافي الربح</div>
+<div class="summary-value summary-blue">{{ net_margin|d2 }}%</div>
+</div>
+
+</div>
+
+<div class="section-title">🎯 نقطة التعادل التشغيلية</div>
+
+<div class="break-even-panel">
+
+{% if break_even_available and gross_margin > 0 %}
+
+<div class="break-percent">{{ break_even_progress }}%</div>
+
+<div class="progress-track">
+<div class="progress-fill" style="width:{{ break_even_progress }}%;"></div>
+</div>
+
+<div class="break-note">
+
+{% if break_even_reached %}
+
+<strong style="color:#22c55e;">✅ وصلت نقطة التعادل</strong>
+<br>
+صافي الربح: {{ net_profit|d2 }} د.أ
+
+{% else %}
+
+<strong style="color:#ef4444;">❌ لم تصل نقطة التعادل بعد</strong>
+<br>
+صافي الربح الحالي: {{ net_profit|d2 }} د.أ
+<br>
+تحتاج مبيعات إضافية بقيمة <strong>{{ sales_gap|d2 }} د.أ</strong> للوصول للتعادل
+
+{% endif %}
+
+<br><br>
+
+التكاليف الثابتة للفترة: {{ fixed_costs|d2 }} د.أ
+<br>
+(مصروفات {{ total_expenses|d2 }} + تالف {{ damaged_loss|d2 }})
+<br>
+هامش مجمل الربح: {{ gross_margin|d2 }}%
+<br>
+المبيعات الحالية: {{ total_sales|d2 }} د.أ
+<br>
+المطلوب للتعادل: {{ break_even_sales|d2 }} د.أ
+<br>
+<small>
+نقطة التعادل = عندما يصبح صافي الربح = 0.
+المتبقي {{ sales_gap|d2 }} د.أ مبيعات وليس {{ (0 - net_profit)|d2 }} د.أ لأن كل دينار مبيعات يُنتج فقط {{ gross_margin|d2 }}% مجمل ربح.
+</small>
+</div>
+
+{% else %}
+
+<div class="break-note">
+لا يمكن حساب نقطة التعادل حالياً.
+<br>
+{% if total_sales == 0 %}
+لا توجد مبيعات في هذه الفترة.
+{% elif gross_margin <= 0 %}
+هامش الربح صفر أو سالب — تأكد من إدخال تكلفة المنتجات في صفحة المنتجات.
+{% else %}
+لا توجد تكاليف ثابتة (مصروفات أو تالف) في هذه الفترة.
+{% endif %}
+</div>
+
+{% endif %}
+
+</div>
+
+<div class="section-title">📄 قائمة الدخل</div>
+
+<div class="statement-panel">
+
+<div class="statement-group revenue-group">
+
+<div class="statement-heading">💰 الإيرادات</div>
+<div class="statement-sub">كل ما بيعته في الفترة المحددة (نقدي + آجل)</div>
+
+<div class="statement-row">
+<span>💵 المبيعات النقدية</span>
+<span>{{ cash_sales|d2 }} د.أ</span>
+</div>
+
+<div class="statement-row">
+<span>🧾 المبيعات الدائنة</span>
+<span>{{ credit_sales|d2 }} د.أ</span>
+</div>
+
+<div class="statement-total">
+<span>إجمالي الإيرادات</span>
+<span>{{ total_sales|d2 }} د.أ</span>
+</div>
+
+</div>
+
+<div class="statement-group expense-group">
+
+<div class="statement-heading">💸 المصروفات والتالف</div>
+<div class="statement-sub">كل ما خرج من المال في هذه الفترة</div>
+
+<div class="statement-row">
+<span>📦 تكلفة البضاعة المباعة</span>
+<span>{{ cogs|d2 }} د.أ</span>
+</div>
+
+<div class="statement-row">
+<span>🏢 المصروفات التشغيلية</span>
+<span>{{ total_expenses|d2 }} د.أ</span>
+</div>
+
+<div class="statement-row">
+<span>🗑️ خسائر التالف</span>
+<span>{{ damaged_loss|d2 }} د.أ</span>
+</div>
+
+<div class="statement-total">
+<span>إجمالي المصروفات والتالف</span>
+<span>{{ (cogs + total_expenses + damaged_loss)|d2 }} د.أ</span>
+</div>
+
+</div>
+
+<div class="net-profit-box {% if net_profit >= 0 %}net-positive{% else %}net-negative{% endif %}">
+<div style="font-size:24px;font-weight:bold;margin-bottom:10px;">🏆 صافي الربح</div>
+<div style="font-size:36px;font-weight:bold;">{{ net_profit|d2 }} د.أ</div>
+<div style="font-size:13px;color:#aaa;margin-top:8px;">
+إجمالي الإيرادات − إجمالي المصروفات والتالف
+</div>
+</div>
+
+</div>
+
+<div class="section-title">🏦 المركز المالي</div>
+
+<div class="statement-panel">
+
+<div class="statement-sub">
+لقطة لحظية الآن — ليست مرتبطة بفلتر الفترة الزمنية أعلاه
+</div>
+
+<div class="statement-group position-group">
+
+<div class="statement-heading">📊 الأصول</div>
+<div class="statement-sub">ما تملكه الكافتيريا الآن</div>
+
+<div class="statement-row">
+<span>📦 قيمة المخزون (بالتكلفة)</span>
+<span>{{ inventory_value|d2 }} د.أ</span>
+</div>
+
+<div class="statement-row">
+<span>💳 مستحقات من العملاء (ديون)</span>
+<span>{{ total_customer_debt|d2 }} د.أ</span>
+</div>
+
+<div class="statement-total">
+<span>إجمالي الأصول</span>
+<span>{{ total_assets|d2 }} د.أ</span>
+</div>
+
+</div>
+
+<div class="statement-group position-group">
+
+<div class="statement-heading">📋 الخصوم</div>
+<div class="statement-sub">ما على الكافتيريا تجاه الآخرين</div>
+
+<div class="statement-row">
+<span>🎟️ أرصدة العملاء المسبقة</span>
+<span>{{ customer_credit_balances|d2 }} د.أ</span>
+</div>
+
+<div class="help-note">
+<strong>ما هي أرصدة العملاء المسبقة؟</strong>
+<br>
+مبالغ أودعها العملاء مسبقاً ولم تُستخدم بعد في الشراء.
+<br>
+هذه <strong>خصوم (التزام)</strong> وليست مصروفات — لأنك لم تقدّم البضاعة بعد.
+<br>
+عندما يشتري العميل، يُخصم من رصيده ويُسجّل كإيراد بيع.
+{% if prepaid_count > 0 %}
+<br>
+عدد العملاء برصيد مسبق: {{ prepaid_count }}
+{% endif %}
+</div>
+
+<div class="statement-total">
+<span>إجمالي الخصوم</span>
+<span>{{ total_liabilities|d2 }} د.أ</span>
+</div>
+
+</div>
+
+<div class="net-profit-box {% if net_position >= 0 %}net-positive{% else %}net-negative{% endif %}">
+<div style="font-size:22px;font-weight:bold;margin-bottom:8px;">⚖️ صافي المركز المالي</div>
+<div style="font-size:32px;font-weight:bold;">{{ net_position|d2 }} د.أ</div>
+<div style="font-size:13px;color:#aaa;margin-top:8px;">إجمالي الأصول − إجمالي الخصوم</div>
+</div>
+
+</div>
+
+{% endblock %}

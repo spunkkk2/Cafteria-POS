@@ -1,0 +1,1007 @@
+{% extends "base.html" %}
+
+{% block title %}
+المخزون
+{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+📦 إدارة المخزون
+</h2>
+
+<div
+class="big-card"
+style="
+margin-bottom:20px;
+"
+>
+
+<h3>
+➕ إضافة للمخزون
+</h3>
+
+<form
+method="POST"
+action="/inventory/add"
+onsubmit="return confirmInventory()"
+>
+
+<select
+id="categoryFilter"
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+"
+>
+
+<option value="">
+اختر التصنيف
+</option>
+
+{% for category in categories %}
+
+<option
+value="{{ category.id }}"
+>
+
+{{ category.icon }}
+{{ category.name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<select
+id="productSelect"
+name="product_id"
+required
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+"
+>
+
+{% for product in products %}
+
+<option
+value="{{ product.id }}"
+data-category="{{ product.category_id }}"
+>
+
+{{ product.name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<input
+id="quantityInput"
+type="number"
+name="quantity"
+placeholder="الكمية"
+required
+min="1"
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border-radius:12px;
+">
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+"
+>
+
+إضافة للمخزون
+
+</button>
+
+</form>
+
+</div>
+
+<div
+class="card-grid"
+style="
+margin-bottom:20px;
+"
+>
+
+<div class="big-card">
+
+<div
+style="
+font-size:24px;
+font-weight:bold;
+"
+>
+
+{{ total_items }}
+
+</div>
+
+<div>
+عدد الأصناف
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div
+style="
+font-size:24px;
+font-weight:bold;
+"
+>
+
+{{ total_quantity }}
+
+</div>
+
+<div>
+إجمالي القطع
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div
+style="
+font-size:24px;
+font-weight:bold;
+color:#ffb74d;
+"
+>
+
+{{ total_cost|d2 }}
+
+</div>
+
+<div>
+تكلفة المخزون
+</div>
+
+</div>
+
+<div class="big-card">
+
+<div
+style="
+font-size:24px;
+font-weight:bold;
+color:#4CAF50;
+"
+>
+
+{{ total_profit|d2 }}
+
+</div>
+
+<div>
+الربح المتوقع
+</div>
+
+</div>
+
+</div>
+
+<div
+class="big-card"
+style="
+margin-bottom:20px;
+"
+>
+
+<h3>
+⚠️ أوشك على النفاد
+</h3>
+<br>
+{% for item in inventory_items %}
+
+{% if item.quantity <= 5 %}
+
+<div
+style="
+padding:5px 0;
+"
+>
+
+<span
+style="
+color:white;
+"
+>
+
+{{ item.product.name }}
+
+</span>
+
+
+
+<span
+style="
+{% if item.quantity == 0 %}
+color:#f44336;
+{% else %}
+color:#ff9800;
+{% endif %}
+"
+>
+(
+{{ item.quantity }}
+
+قطعة
+ )
+</span>
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+<hr style="margin:20px 0;">
+
+{% for category in categories %}
+
+<details
+class="inventory-category"
+style="
+margin-bottom:15px;
+"
+>
+
+<summary
+style="
+padding:15px;
+border-radius:12px;
+background:#222;
+cursor:pointer;
+font-weight:bold;
+font-size:18px;
+list-style:none;
+"
+>
+
+{{ category.icon }}
+{{ category.name }}
+
+-
+
+{{ category_stats[category.id]["products"] }}
+صنف
+
+-
+
+{{ category_stats[category.id]["quantity"] }}
+قطعة
+
+</summary>
+
+<div
+style="
+margin-top:10px;
+display:flex;
+flex-direction:column;
+gap:10px;
+padding:10px 0;
+"
+>
+
+{% for item in inventory_items %}
+
+{% if item.product.category_id == category.id %}
+
+<div
+class="inventory-item"
+data-name="{{ item.product.name|lower }}"
+style="
+background:#1e1e1e;
+padding:15px;
+border-radius:12px;
+border:1px solid #333;
+margin-bottom:10px;
+"
+>
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+"
+>
+
+<div>
+
+<div
+class="big-card-title"
+>
+
+{{ item.product.name }}
+
+</div>
+
+<div
+style="
+margin-top:5px;
+
+{% if item.quantity <= 3 %}
+
+color:#f44336;
+
+{% elif item.quantity <= 10 %}
+
+color:#ff9800;
+
+{% else %}
+
+color:#4CAF50;
+
+{% endif %}
+"
+>
+
+الكمية:
+{{ item.quantity }}
+قطعة
+
+
+</div>
+
+<div
+style="
+font-size:13px;
+margin-top:5px;
+"
+>
+
+{% if item.quantity <= 3 %}
+
+🔴 أوشك على النفاد
+
+{% elif item.quantity <= 10 %}
+
+🟡 مخزون منخفض
+
+{% else %}
+
+🟢 مخزون جيد
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<div
+style="
+display:flex;
+justify-content:space-between;
+align-items:flex-end;
+margin-top:15px;
+"
+>
+
+<div>
+
+<a
+href="#"
+onclick="
+showInventoryDetails(
+'{{ item.product.name }}',
+'{{ item.product.cost_price|d2 }}',
+'{{ item.product.sell_price|d2 }}',
+'{{ item.quantity }}'
+);
+return false;
+"
+style="
+color:#64B5F6;
+text-decoration:none;
+font-weight:bold;
+"
+>
+
+التفاصيل
+
+</a>
+
+</div>
+
+<div>
+
+<a
+href="/inventory/edit/{{ item.id }}"
+style="
+color:#4CAF50;
+font-weight:bold;
+text-decoration:none;
+"
+>
+
+✏️ تعديل
+
+</a>
+
+&nbsp;&nbsp;
+
+<a
+href="/inventory/delete/{{ item.id }}"
+onclick="return confirm('حذف المنتج من المخزون؟')"
+style="
+color:#ff6b6b;
+font-weight:bold;
+text-decoration:none;
+"
+>
+
+🗑️ حذف
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+</details>
+
+{% endfor %}
+
+<div
+id="inventoryDetailsModal"
+class="inv-details-modal"
+onclick="closeInventoryDetails()"
+>
+
+<div
+class="inv-details-content"
+onclick="event.stopPropagation()"
+>
+
+<button
+type="button"
+class="inv-details-close"
+onclick="closeInventoryDetails()"
+aria-label="إغلاق"
+>
+
+✖
+
+</button>
+
+<div class="inv-details-header">
+
+<span class="inv-details-icon">📦</span>
+
+<h3 id="invDetailName"></h3>
+
+</div>
+
+<div class="inv-details-section">
+
+<div class="inv-details-section-title">
+أسعار الوحدة
+</div>
+
+<div class="inv-details-grid">
+
+<div class="inv-detail-card inv-detail-cost">
+
+<span class="inv-detail-card-label">
+تكلفة القطعة
+</span>
+
+<span
+id="invDetailCost"
+class="inv-detail-card-value"
+></span>
+
+</div>
+
+<div class="inv-detail-card inv-detail-sell">
+
+<span class="inv-detail-card-label">
+سعر البيع
+</span>
+
+<span
+id="invDetailSell"
+class="inv-detail-card-value"
+></span>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="inv-details-section">
+
+<div class="inv-details-section-title">
+ملخص القيم
+</div>
+
+<div class="inv-details-rows">
+
+<div class="inv-detail-row">
+
+<span class="inv-detail-row-label">
+إجمالي التكلفة
+</span>
+
+<span
+id="invDetailTotalCost"
+class="inv-detail-row-value inv-value-cost"
+></span>
+
+</div>
+
+<div class="inv-detail-row">
+
+<span class="inv-detail-row-label">
+إجمالي الإيراد
+</span>
+
+<span
+id="invDetailTotalRevenue"
+class="inv-detail-row-value inv-value-revenue"
+></span>
+
+</div>
+
+<div class="inv-detail-row inv-detail-row-highlight">
+
+<span class="inv-detail-row-label">
+الربح المتوقع
+</span>
+
+<span
+id="invDetailTotalProfit"
+class="inv-detail-row-value inv-value-profit"
+></span>
+
+</div>
+
+</div>
+
+</div>
+
+<button
+type="button"
+class="inv-details-btn"
+onclick="closeInventoryDetails()"
+>
+
+إغلاق
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    function(){
+
+        let categorySelect =
+
+            document.getElementById(
+                "categoryFilter"
+            );
+
+        let productSelect =
+
+            document.getElementById(
+                "productSelect"
+            );
+
+        const allProducts =
+
+    Array.from(
+        productSelect.options
+    );
+
+categorySelect.addEventListener(
+
+    "change",
+
+    function(){
+
+        let selected =
+            this.value;
+
+        productSelect.innerHTML =
+            "";
+
+        allProducts.forEach(
+
+            option => {
+
+                if(
+
+                    !selected ||
+
+                    option.dataset.category
+                    === selected
+
+                ){
+
+                    productSelect.appendChild(
+
+                        option.cloneNode(
+                            true
+                        )
+
+                    );
+
+                }
+
+            }
+
+        );
+
+    }
+
+);
+
+    }
+
+);
+function showInventoryDetails(
+
+    name,
+    costPrice,
+    sellPrice,
+    quantity
+
+){
+
+    let totalCost =
+        formatDisplayNumber(
+            parseFloat(costPrice) *
+            parseInt(quantity)
+        );
+
+    let totalRevenue =
+        formatDisplayNumber(
+            parseFloat(sellPrice) *
+            parseInt(quantity)
+        );
+
+    let totalProfit =
+        formatDisplayNumber(
+            (
+                parseFloat(sellPrice) -
+                parseFloat(costPrice)
+            ) *
+            parseInt(quantity)
+        );
+
+    document.getElementById(
+        "invDetailName"
+    ).innerText = name;
+
+    document.getElementById(
+        "invDetailCost"
+    ).innerText = costPrice + " د.أ";
+
+    document.getElementById(
+        "invDetailSell"
+    ).innerText = sellPrice + " د.أ";
+
+    document.getElementById(
+        "invDetailTotalCost"
+    ).innerText = totalCost + " د.أ";
+
+    document.getElementById(
+        "invDetailTotalRevenue"
+    ).innerText = totalRevenue + " د.أ";
+
+    document.getElementById(
+        "invDetailTotalProfit"
+    ).innerText = totalProfit + " د.أ";
+
+    document.getElementById(
+        "inventoryDetailsModal"
+    ).style.display = "flex";
+
+}
+
+function closeInventoryDetails(){
+
+    document.getElementById(
+        "inventoryDetailsModal"
+    ).style.display = "none";
+
+}
+
+
+function confirmInventory(){
+
+    let product =
+
+        document.getElementById(
+            "productSelect"
+        );
+
+    let quantity =
+
+        document.getElementById(
+            "quantityInput"
+        ).value;
+
+    let productName =
+
+        product.options[
+            product.selectedIndex
+        ].text;
+
+    let confirmed = confirm(
+
+        `إضافة ${quantity} ${productName} للمخزون؟`
+
+    );
+
+    if(
+        !confirmed
+    ){
+        return false;
+    }
+
+
+
+    return true;
+
+}
+
+</script>
+<style>
+
+summary::-webkit-details-marker{
+    display:none;
+}
+
+.inv-details-modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.82);
+    z-index:99999;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    backdrop-filter:blur(4px);
+}
+
+.inv-details-content{
+    position:relative;
+    background:linear-gradient(160deg,#242424 0%,#1a1a1a 100%);
+    border:1px solid #3a3a3a;
+    border-radius:20px;
+    padding:28px 24px 24px;
+    width:100%;
+    max-width:420px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+    animation:invModalIn .25s ease;
+}
+
+@keyframes invModalIn{
+    from{
+        opacity:0;
+        transform:translateY(16px) scale(.97);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+.inv-details-close{
+    position:absolute;
+    top:14px;
+    left:14px;
+    background:#333;
+    border:none;
+    color:#aaa;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .2s,color .2s;
+}
+
+.inv-details-close:hover{
+    background:#444;
+    color:#fff;
+}
+
+.inv-details-header{
+    text-align:center;
+    margin-bottom:24px;
+    padding-bottom:20px;
+    border-bottom:1px solid #333;
+}
+
+.inv-details-icon{
+    display:block;
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.inv-details-header h3{
+    margin:0;
+    font-size:20px;
+    font-weight:bold;
+    color:#fff;
+    line-height:1.4;
+}
+
+.inv-details-section{
+    margin-bottom:20px;
+}
+
+.inv-details-section-title{
+    font-size:13px;
+    color:#888;
+    margin-bottom:12px;
+    font-weight:bold;
+    letter-spacing:.3px;
+}
+
+.inv-details-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.inv-detail-card{
+    background:#2a2a2a;
+    border-radius:14px;
+    padding:14px 12px;
+    text-align:center;
+    border:1px solid #383838;
+}
+
+.inv-detail-card-label{
+    display:block;
+    font-size:12px;
+    color:#999;
+    margin-bottom:8px;
+}
+
+.inv-detail-card-value{
+    display:block;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.inv-detail-cost .inv-detail-card-value{
+    color:#ffb74d;
+}
+
+.inv-detail-sell .inv-detail-card-value{
+    color:#64B5F6;
+}
+
+.inv-details-rows{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.inv-detail-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 14px;
+    background:#2a2a2a;
+    border-radius:12px;
+    border:1px solid #383838;
+}
+
+.inv-detail-row-label{
+    font-size:14px;
+    color:#bbb;
+}
+
+.inv-detail-row-value{
+    font-size:16px;
+    font-weight:bold;
+}
+
+.inv-value-cost{
+    color:#ffb74d;
+}
+
+.inv-value-revenue{
+    color:#64B5F6;
+}
+
+.inv-value-profit{
+    color:#4CAF50;
+}
+
+.inv-detail-row-highlight{
+    background:linear-gradient(135deg,#1e3a1e 0%,#2a2a2a 100%);
+    border-color:#2e7d32;
+}
+
+.inv-details-btn{
+    width:100%;
+    margin-top:4px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#333;
+    color:#fff;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:background .2s;
+}
+
+.inv-details-btn:hover{
+    background:#444;
+}
+
+@media(max-width:480px){
+
+    .inv-details-content{
+        padding:24px 18px 18px;
+    }
+
+    .inv-details-grid{
+        grid-template-columns:1fr;
+    }
+
+    .inv-detail-row{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:6px;
+    }
+
+}
+
+</style>
+{% endblock %}
