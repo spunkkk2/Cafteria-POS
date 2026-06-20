@@ -20,8 +20,8 @@ Flask web app for managing a gym cafeteria: sales, shopping cart, inventory, cus
 ## Setup
 
 ```bash
-git clone <your-repo-url>
-cd malek-cafeteria
+git clone https://github.com/spunkkk2/Cafteria-POS.git
+cd Cafteria-POS
 pip install flask flask-sqlalchemy
 ```
 
@@ -61,7 +61,7 @@ models.py       # Database models and migrations
 config.py       # App configuration
 templates/      # HTML templates (Jinja2)
 static/         # CSS, icons, PWA manifest
-database/       # SQLite database (not in git — create locally)
+database/       # SQLite database (cafeteria.db)
 ```
 
 ## Notes
