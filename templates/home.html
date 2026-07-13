@@ -466,7 +466,7 @@ align-items:center;
 
 <strong>
 
-{{ sale.product.name }}
+{{ sale_product_name(sale) }}
 
 </strong>
 
@@ -544,7 +544,7 @@ font-weight:bold;
 
 المنتج:
 
-{{ sale.product.name }}
+{{ sale_product_name(sale) }}
 
 </div>
 
@@ -566,7 +566,7 @@ font-weight:bold;
 
 التكلفة:
 
-{{ sale.product.cost_price|d2 }}
+{{ sale_unit_cost(sale)|d2 }}
 
 د.أ
 
@@ -578,7 +578,7 @@ font-weight:bold;
 
 الربح:
 
-{{ (sale.sell_price - sale.product.cost_price)|d2 }}
+{{ sale_gross_profit(sale)|d2 }}
 
 د.أ
 

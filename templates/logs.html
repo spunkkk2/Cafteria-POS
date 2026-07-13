@@ -467,8 +467,8 @@ onclick='showDetails(
 `{{ log.created_at.strftime("%Y-%m-%d %I:%M:%S %p") }}`,
 `{% if log.user %}{{ log.user.username }}{% else %}-{% endif %}`,
 `{{ type_names.get(log.type, log.type) }}`,
-`{{ log.action|replace("`","") }}`,
-`{{ log.details|replace("`","") }}`
+`{{ (log.action or '')|replace("`","") }}`,
+`{{ (log.details or '')|replace("`","") }}`
 )'
 >
 
@@ -535,7 +535,7 @@ onclick='showDetails(
 
 <td>
 
-{% if 'إضافة' in log.action %}
+{% if log.action and 'إضافة' in log.action %}
 
 <b style="color:#4CAF50;">
 
@@ -543,7 +543,7 @@ onclick='showDetails(
 
 </b>
 
-{% elif 'حذف' in log.action %}
+{% elif log.action and 'حذف' in log.action %}
 
 <b style="color:#f44336;">
 
@@ -565,7 +565,7 @@ onclick='showDetails(
 
 <td>
 
-{% if "→" in log.details %}
+{% if log.details and "→" in log.details %}
 
 {% set parts = log.details.split("→") %}
 
@@ -597,9 +597,9 @@ onclick='showDetails(
 
 {% else %}
 
-{{ log.details[:80] }}
+{{ (log.details or '')[:80] }}
 
-{% if log.details|length > 80 %}
+{% if log.details and log.details|length > 80 %}
 
 ...
 

@@ -276,6 +276,21 @@ def sale_gross_profit(sale):
     return float(sale.sell_price or 0) - sale_unit_cost(sale)
 
 
+DELETED_PRODUCT_LABEL = "منتج محذوف"
+
+
+def sale_product_name(sale):
+    if sale.product:
+        return sale.product.name
+    return DELETED_PRODUCT_LABEL
+
+
+def sale_product_category_name(sale):
+    if sale.product and sale.product.category:
+        return sale.product.category.name
+    return "غير مصنف"
+
+
 def is_sale_active(sale):
     return not getattr(sale, "voided", False)
 
@@ -636,6 +651,15 @@ def inject_page_access():
         "current_theme": normalize_theme(
             session.get("theme")
         ),
+    }
+
+
+@app.context_processor
+def inject_template_helpers():
+    return {
+        "sale_product_name": sale_product_name,
+        "sale_unit_cost": sale_unit_cost,
+        "sale_gross_profit": sale_gross_profit,
     }
 
 
@@ -1081,7 +1105,7 @@ def undo_sale(sale_id):
     void_sale_record(sale)
     log_action(
         "تراجع عن بيع",
-        f"{sale.product.name} - {sale.sell_price} د.أ",
+        f"{sale_product_name(sale)} - {sale.sell_price} د.أ",
         "SECURITY",
     )
 
@@ -2039,9 +2063,10 @@ def statistics():
     category_profit = {}
 
     for sale in sales:
-        category_name = (
-            sale.product.category.name
-        )
+        if not sale.product or not sale.product.category:
+            continue
+
+        category_name = sale.product.category.name
 
         profit = sale_gross_profit(sale)
 
@@ -2247,6 +2272,9 @@ def statistics():
     product_sales_counter = {}
 
     for sale in sales:
+        if not sale.product:
+            continue
+
         name = sale.product.name
 
         product_sales_counter[name] = (
@@ -2632,6 +2660,9 @@ def statistics():
     product_last_sale = {}
 
     for sale in sales:
+        if not sale.product:
+            continue
+
         product_last_sale[
             sale.product.name
         ] = sale.created_at
@@ -2755,7 +2786,7 @@ def statistics():
 
     for sale in sales:
 
-        name = sale.product.name
+        name = sale_product_name(sale)
 
         profit = sale_gross_profit(sale)
 
@@ -5140,7 +5171,7 @@ def void_sale(sale_id):
 
         "إلغاء عملية بيع",
 
-        f"{sale.product.name} - {sale.sell_price} د.أ",
+        f"{sale_product_name(sale)} - {sale.sell_price} د.أ",
 
         "SECURITY"
 
@@ -5743,12 +5774,13 @@ def sales_history():
             for sale in sales
 
             if search.lower()
-            in sale.product.name.lower()
+            in sale_product_name(sale).lower()
 
-            or
-
-            search.lower()
-            in sale.user.username.lower()
+            or (
+                sale.user
+                and search.lower()
+                in sale.user.username.lower()
+            )
 
         ]
 
