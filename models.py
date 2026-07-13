@@ -18,6 +18,7 @@ def upgrade_schema(db_instance):
         "ALTER TABLE users ADD COLUMN theme VARCHAR(10) DEFAULT 'dark'",
         "ALTER TABLE sales ADD COLUMN cost_price FLOAT",
         "ALTER TABLE sales ADD COLUMN voided BOOLEAN DEFAULT 0",
+        "ALTER TABLE customers ADD COLUMN is_active BOOLEAN DEFAULT 1",
     ]
 
     for sql in migrations:
@@ -68,6 +69,17 @@ def upgrade_schema(db_instance):
             text(
                 "UPDATE users SET theme='dark' "
                 "WHERE theme IS NULL OR theme=''"
+            )
+        )
+        db_instance.session.commit()
+    except Exception:
+        db_instance.session.rollback()
+
+    try:
+        db_instance.session.execute(
+            text(
+                "UPDATE customers SET is_active=1 "
+                "WHERE is_active IS NULL"
             )
         )
         db_instance.session.commit()
@@ -361,6 +373,11 @@ class Customer(db.Model):
     balance = db.Column(
         db.Float,
         default=0
+    )
+
+    is_active = db.Column(
+        db.Boolean,
+        default=True
     )
 
 class CustomerTransaction(db.Model):

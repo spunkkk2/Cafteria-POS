@@ -26,7 +26,9 @@ class="quick-number {% if customer.balance >= 0 %}positive-balance{% else %}nega
 
 د.أ
 
+</div>
 
+</div>
 
 <div class="card-grid">
 
@@ -57,6 +59,7 @@ class="big-card">
 </div>
 
 </a>
+
 <a
 href="/customer/{{ customer.id }}/edit-balance"
 class="big-card">
@@ -70,6 +73,7 @@ class="big-card">
 </div>
 
 </a>
+
 <a
 href="/customer/{{ customer.id }}/history"
 class="big-card">
@@ -85,5 +89,43 @@ class="big-card">
 </a>
 
 </div>
+
+<form
+method="POST"
+action="/customer/{{ customer.id }}/delete"
+style="margin-top:25px;"
+onsubmit="return confirmDeleteCustomer()"
+>
+
+<button
+type="submit"
+style="
+width:100%;
+padding:15px;
+border-radius:12px;
+border:none;
+background:#5c1f1f;
+color:#ffb4b4;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+"
+>
+
+🗑️ حذف الحساب
+
+</button>
+
+</form>
+
+<script>
+function confirmDeleteCustomer(){
+    return confirm(
+        "هل أنت متأكد من حذف حساب {{ customer.name|e }}؟\n\n" +
+        "سيتم إخفاء الحساب من القائمة.\n" +
+        "سجل المبيعات والمعاملات السابقة لن يتأثر."
+    );
+}
+</script>
 
 {% endblock %}

@@ -169,7 +169,7 @@ def compute_customer_balances():
     top_debtor = None
     top_debt = 0.0
 
-    for customer in Customer.query.all():
+    for customer in active_customers_query().all():
         balance = float(customer.balance or 0)
 
         if balance < 0:
@@ -289,6 +289,23 @@ def sale_product_category_name(sale):
     if sale.product and sale.product.category:
         return sale.product.category.name
     return "غير مصنف"
+
+
+def active_customers_query(query=None):
+    if query is None:
+        query = Customer.query
+    return query.filter(
+        or_(
+            Customer.is_active == True,
+            Customer.is_active.is_(None),
+        )
+    )
+
+
+def get_active_customer(customer_id):
+    return active_customers_query().filter_by(
+        id=customer_id
+    ).first_or_404()
 
 
 def is_sale_active(sale):
@@ -1285,7 +1302,7 @@ def add_inventory():
 @access_required("customers")
 def customers():
 
-    customers = Customer.query.all()
+    customers = active_customers_query().all()
 
     last_sales = dict(
         db.session.query(
@@ -1328,12 +1345,10 @@ def add_customer():
     return redirect("/customers")
 
 @app.route("/customer/<int:customer_id>")
+@access_required("customers")
 def customer_details(customer_id):
 
-    if "user_id" not in session:
-        return redirect(url_for("login"))
-
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -1341,6 +1356,33 @@ def customer_details(customer_id):
         "customer_details.html",
         customer=customer
     )
+
+
+@app.route(
+    "/customer/<int:customer_id>/delete",
+    methods=["POST"]
+)
+@access_required("customers")
+def delete_customer(customer_id):
+
+    customer = get_active_customer(
+        customer_id
+    )
+
+    name = customer.name
+    balance = float(customer.balance or 0)
+
+    customer.is_active = False
+
+    log_action(
+        "حذف حساب عميل",
+        f"{name} | الرصيد: {balance}",
+        "حسابات الدين",
+    )
+
+    db.session.commit()
+
+    return redirect("/customers")
 
 
 @app.route(
@@ -1352,7 +1394,7 @@ def add_balance(customer_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -1396,7 +1438,7 @@ def customer_sale_categories(customer_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -1416,7 +1458,7 @@ def customer_sale_products(
     category_id
 ):
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -1444,7 +1486,7 @@ def customer_buy_product(
     product_id
 ):
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -1816,7 +1858,7 @@ def statistics():
 
     ]
 
-    customers = Customer.query.all()
+    customers = active_customers_query().all()
 
     products = Product.query.all()
 
@@ -3964,7 +4006,7 @@ def accounting():
         inventory_value=round(inventory_value, 2),
         total_transactions=len(sales),
         total_products=Product.query.count(),
-        total_customers=Customer.query.count(),
+        total_customers=active_customers_query().count(),
         top_product=top_product,
         low_stock=low_stock,
         total_expenses=round(total_expenses, 2),
@@ -5209,7 +5251,7 @@ def customer_buy_confirm(
     product_id
 ):
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -5631,7 +5673,7 @@ def edit_customer_balance(
     customer_id
 ):
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
@@ -6284,7 +6326,7 @@ def cart():
             url_for("login")
         )
 
-    customers = Customer.query.order_by(
+    customers = active_customers_query().order_by(
         Customer.name
     ).all()
 
@@ -6385,7 +6427,7 @@ def cart_credit_checkout():
         data["customer_id"]
     )
 
-    customer = Customer.query.get_or_404(
+    customer = get_active_customer(
         customer_id
     )
 
