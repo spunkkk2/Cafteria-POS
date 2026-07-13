@@ -7,7 +7,9 @@
 
 <meta
 name="viewport"
-content="width=device-width, initial-scale=1.0">
+content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+<script src="{{ url_for('static', filename='js/prevent-zoom.js') }}"></script>
 
 <title>
 تسجيل الدخول
@@ -20,6 +22,13 @@ content="width=device-width, initial-scale=1.0">
     padding:0;
     box-sizing:border-box;
     font-family:Tahoma,sans-serif;
+    touch-action:manipulation;
+    -ms-touch-action:manipulation;
+}
+
+html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
 }
 
 body{
@@ -32,6 +41,7 @@ body{
     );
 
     min-height:100vh;
+    min-height:100dvh;
 
     display:flex;
 
@@ -39,7 +49,10 @@ body{
 
     align-items:center;
 
-    padding:20px;
+    padding:calc(20px + env(safe-area-inset-top, 0px))
+        calc(20px + env(safe-area-inset-right, 0px))
+        calc(20px + env(safe-area-inset-bottom, 0px))
+        calc(20px + env(safe-area-inset-left, 0px));
 }
 
 .login-card{

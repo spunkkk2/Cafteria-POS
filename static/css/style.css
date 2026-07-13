@@ -1,3 +1,14 @@
+html,
+body{
+    touch-action:manipulation;
+    -ms-touch-action:manipulation;
+}
+
+html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+}
+
 *{
     margin:0;
     padding:0;
@@ -10,12 +21,16 @@ body{
     color:white;
     direction:rtl;
     min-height:100vh;
-    padding-bottom:90px;
+    min-height:100dvh;
+    padding-bottom:calc(90px + env(safe-area-inset-bottom, 0px));
+    padding-left:env(safe-area-inset-left, 0px);
+    padding-right:env(safe-area-inset-right, 0px);
 }
 
 .top-header{
     background:#1e1e1e;
     padding:20px;
+    padding-top:calc(20px + env(safe-area-inset-top, 0px));
     border-bottom:1px solid #2f2f2f;
 }
 
@@ -81,6 +96,9 @@ body{
     display:flex;
     justify-content:space-around;
     padding:12px;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-left:env(safe-area-inset-left, 0px);
+    padding-right:env(safe-area-inset-right, 0px);
 }
 
 .nav-link{
@@ -114,10 +132,12 @@ button.big-card{
     right:-280px;
     width:280px;
     height:100%;
+    height:100dvh;
     background:#1a1a1a;
     z-index:1000;
     transition:.3s;
     overflow-y:auto;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
 }
 
 .sidebar.show{
@@ -126,6 +146,7 @@ button.big-card{
 
 .sidebar-header{
     padding:25px;
+    padding-top:calc(25px + env(safe-area-inset-top, 0px));
     font-size:22px;
     font-weight:bold;
     border-bottom:1px solid #333;

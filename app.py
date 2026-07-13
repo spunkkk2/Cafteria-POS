@@ -121,6 +121,17 @@ def inventory_unit_cost(item):
     )
 
 
+def cleanup_orphan_inventory_items():
+    removed = 0
+    for item in Inventory.query.all():
+        if not item.product:
+            db.session.delete(item)
+            removed += 1
+    if removed:
+        db.session.commit()
+    return removed
+
+
 def compute_sale_totals(sales):
     total_sales = 0.0
     total_cogs = 0.0
@@ -1082,6 +1093,8 @@ def undo_sale(sale_id):
 @access_required("inventory")
 def inventory():
 
+    cleanup_orphan_inventory_items()
+
     inventory_items = Inventory.query.all()
 
     products = Product.query.all()
@@ -1115,6 +1128,8 @@ def inventory():
     for item in inventory_items:
 
         product = item.product
+        if not product:
+            continue
 
         category_id = product.category_id
 
@@ -2187,6 +2202,9 @@ def statistics():
 
     for item in inventory_items:
 
+        if not item.product:
+            continue
+
         cost_total = (
                 item.quantity
                 * item.product.cost_price
@@ -2957,6 +2975,8 @@ def statistics():
     damaged_products = {}
 
     for item in damaged_items:
+        if not item.product:
+            continue
         damaged_products[
             item.product.name
         ] = (
@@ -3809,7 +3829,8 @@ def accounting():
 
         if item.quantity > most_damaged_qty:
             most_damaged_qty = item.quantity
-            most_damaged_name = item.product.name
+            if item.product:
+                most_damaged_name = item.product.name
 
     if damaged_loss > 0:
         alerts.append(
@@ -4931,6 +4952,14 @@ def delete_product(product_id):
         "PRODUCT"
     )
 
+    Inventory.query.filter_by(
+        product_id=product_id
+    ).delete()
+
+    DamagedItem.query.filter_by(
+        product_id=product_id
+    ).delete()
+
     db.session.delete(product)
 
     db.session.commit()
@@ -5283,7 +5312,7 @@ def delete_inventory(item_id):
     )
     log_action(
         "حذف مخزون",
-        f"{item.product.name} ({item.quantity})",
+        f"{item.product.name if item.product else 'منتج محذوف'} ({item.quantity})",
         "INVENTORY"
     )
     db.session.delete(item)
@@ -5318,7 +5347,7 @@ def edit_inventory(item_id):
 
         log_action(
             "تعديل مخزون",
-            f"{item.product.name} | {old_quantity} → {new_quantity}",
+            f"{item.product.name if item.product else 'منتج محذوف'} | {old_quantity} → {new_quantity}",
             "INVENTORY"
         )
 
